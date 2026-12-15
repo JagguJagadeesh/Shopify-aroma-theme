@@ -1,0 +1,141 @@
+{% comment %}
+  Mobile Drawer Navigation Component
+{% endcomment %}
+
+<div class="mobile-drawer">
+  <button type="button" class="mobile-drawer__close" data-close-drawer aria-label="Close menu">✕</button>
+
+  <ul class="mobile-drawer__nav">
+    <li><a href="{{ routes.root_url }}">Home</a></li>
+    <li><a href="{{ routes.all_products_collection_url }}">All Products</a></li>
+    <li><a href="/pages/shop-by-concern">Shop by Concern</a></li>
+    <li><a href="/pages/dr-kochhar-recommendation">Dr. Kochhar's Recommendation</a></li>
+    <li><a href="{{ routes.collections_url }}/best-sellers">Best Sellers</a></li>
+    <li><a href="/pages/range">Range</a></li>
+    <li><a href="/products/e-gift-card">E-Gift Card</a></li>
+    <li><a href="/blogs/latest-blog">Latest Blog</a></li>
+
+    <li class="expandable" data-expandable>
+      <span>Download App for Android</span>
+      <span class="toggle">+</span>
+    </li>
+    <ul class="mobile-drawer__submenu" data-submenu>
+      <li><a href="https://play.google.com/store/apps/details?id=com.aromamagic" target="_blank" rel="noopener">Android App</a></li>
+    </ul>
+
+    <li class="expandable" data-expandable>
+      <span>Available on the App Store</span>
+      <span class="toggle">+</span>
+    </li>
+    <ul class="mobile-drawer__submenu" data-submenu>
+      <li><a href="https://apps.apple.com/in/app/aromamagic/id123456789" target="_blank" rel="noopener">iOS App</a></li>
+    </ul>
+
+    {% if shop.customer_accounts_enabled %}
+      <li>
+        <a href="{{ routes.account_login_url }}">
+          {% if customer %}My Account{% else %}Login / Register{% endif %}
+        </a>
+      </li>
+    {% endif %}
+
+    <li class="expandable" data-expandable>
+      <span>Need help?</span>
+      <span class="toggle">+</span>
+    </li>
+    <ul class="mobile-drawer__submenu" data-submenu>
+      <li class="mobile-drawer__contact">
+        <p><strong>Phone:</strong> <a href="tel:+919870282778">+91 9870282778</a></p>
+        <p><strong>Email:</strong> <a href="mailto:customercare@aromamagic.com">customercare@aromamagic.com</a></p>
+      </li>
+    </ul>
+  </ul>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-expandable]').forEach((item) => {
+      item.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const submenu = this.nextElementSibling;
+        if (submenu && submenu.hasAttribute('data-submenu')) {
+          submenu.classList.toggle('open');
+          const toggle = this.querySelector('.toggle');
+          if (toggle) toggle.textContent = submenu.classList.contains('open') ? '−' : '+';
+        }
+      });
+    });
+
+    const closeBtn = document.querySelector('[data-close-drawer]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function() {
+        const drawer = this.closest('mobile-drawer-component');
+        if (drawer) {
+          drawer.removeAttribute('open');
+          drawer.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .mobile-drawer__close {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    float: right;
+    color: currentColor;
+    padding: 0.25rem;
+  }
+
+  .mobile-drawer__nav {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+  }
+
+  .mobile-drawer__nav > li {
+    margin-bottom: 0.5rem;
+  }
+
+  .mobile-drawer__nav a {
+    text-decoration: none;
+    color: currentColor;
+    font-size: 0.95rem;
+    display: block;
+    padding: 0.5rem 0;
+  }
+
+  .mobile-drawer__nav .expandable {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
+  }
+
+  .mobile-drawer__submenu {
+    list-style: none;
+    padding-left: 1rem;
+    margin: 0;
+    display: none;
+  }
+
+  .mobile-drawer__submenu.open {
+    display: block;
+  }
+
+  .mobile-drawer__contact {
+    margin-top: 0.5rem;
+    border-top: 1px solid rgba(var(--color-foreground-rgb, 0, 0, 0), 0.1);
+    padding-top: 0.5rem;
+  }
+
+  .mobile-drawer__contact p {
+    margin: 0.25rem 0;
+    font-size: 0.85rem;
+  }
+</style>

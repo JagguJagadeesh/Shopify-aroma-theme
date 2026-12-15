@@ -1,0 +1,248 @@
+{% comment %}
+  FINAL: Complete Announcement Bar with:
+  - Left: phone (settings)
+  - Center: slides (blocks) with link parsing
+  - Right: links (blocks)
+  - Flex row → col responsive
+  - Sliding animation
+{% endcomment %}
+
+<div class="announcement-wrapper-{{ section.id }}" style="background-color: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }}; font-size: {{ section.settings.font_size }}px;">
+  <div class="announcement-container">
+
+    <!-- LEFT -->
+    <div class="left">
+      {% if section.settings.left_text != blank %}
+        <span>{{ section.settings.left_text }}</span>
+      {% endif %}
+      {% if section.settings.phone != blank %}
+        <a href="tel:{{ section.settings.phone | replace: ' ', '' | replace: '-', '' | replace: '(', '' | replace: ')', '' }}" class="link">
+          {% if section.settings.show_icon %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          {% endif %}
+          {{ section.settings.phone }}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- CENTER (SLIDER) -->
+    <div class="center" id="slider-{{ section.id }}" data-speed="{{ section.settings.speed | times: 1000 }}">
+      {% for block in section.blocks %}
+        {% if block.type == 'slide' %}
+          <div class="slide {% if forloop.first %}active{% endif %}" {{ block.shopify_attributes }}>
+            {% assign raw = block.settings.sentence %}
+            {% assign parts = raw | split: '[' %}
+            {% for part in parts %}
+              {% if forloop.first %}
+                {{ part }}
+              {% else %}
+                {% assign end = part | split: ']' %}
+                {% assign inside = end[0] %}
+                {% assign rest = end[1] | default: '' %}
+                {% assign segments = inside | split: '|' %}
+                {% if segments.size == 3 %}
+                  {% assign text = segments[0] | strip %}
+                  {% assign color = segments[1] | strip %}
+                  {% assign url = segments[2] | strip %}
+                  <a href="{{ url }}" class="highlight" style="color: {{ color }};">{{ text }}</a>{{ rest }}
+                {% else %}
+                  [{{ inside }}]{{ rest }}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+      {% for block in section.blocks %}
+        {% if block.type == 'right_link' %}
+          <a href="{{ block.settings.url }}" class="link" {% if block.settings.new_tab %}target="_blank"{% endif %}>
+            {{ block.settings.text }}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* same CSS as Step 3, but scoped to section id */
+  .announcement-wrapper-{{ section.id }} {
+    padding: {{ section.settings.padding_v }}px {{ section.settings.padding_h }}px;
+    border-bottom: 1px solid {{ section.settings.border_color }};
+  }
+  .announcement-wrapper-{{ section.id }} .announcement-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    gap: 15px;
+  }
+  .announcement-wrapper-{{ section.id }} .left,
+  .announcement-wrapper-{{ section.id }} .right {
+    display: flex;
+    align-items: center;
+    gap: {{ section.settings.link_gap }}px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .announcement-wrapper-{{ section.id }} .link {
+    color: {{ section.settings.text_color }};
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .announcement-wrapper-{{ section.id }} .link:hover {
+    text-decoration: underline;
+  }
+  .announcement-wrapper-{{ section.id }} .center {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+    height: 26px;
+    overflow: hidden;
+    margin: 0 10px;
+    text-align: center;
+  }
+  .announcement-wrapper-{{ section.id }} .slide {
+    position: absolute;
+    width: 100%;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: transform 0.5s ease, opacity 0.5s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+    box-sizing: border-box;
+  }
+  .announcement-wrapper-{{ section.id }} .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    position: relative;
+  }
+  .announcement-wrapper-{{ section.id }} .slide.exit {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  .announcement-wrapper-{{ section.id }} .highlight {
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .announcement-wrapper-{{ section.id }} .highlight:hover {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 768px) {
+    .announcement-wrapper-{{ section.id }} .announcement-container {
+      flex-direction: column;
+      gap: 6px;
+    }
+    .announcement-wrapper-{{ section.id }} .left,
+    .announcement-wrapper-{{ section.id }} .right {
+      justify-content: center;
+      width: 100%;
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+    .announcement-wrapper-{{ section.id }} .center {
+      height: auto;
+      min-height: 26px;
+      width: 100%;
+      margin: 0;
+    }
+    .announcement-wrapper-{{ section.id }} .slide {
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('slider-{{ section.id }}');
+    if (!container) return;
+    const slides = container.querySelectorAll('.slide');
+    if (slides.length <= 1) return;
+    const speed = parseInt(container.dataset.speed, 10) || 4000;
+    let current = 0;
+
+    setInterval(() => {
+      const old = slides[current];
+      current = (current + 1) % slides.length;
+      const next = slides[current];
+      old.classList.remove('active');
+      old.classList.add('exit');
+      next.classList.add('active');
+      setTimeout(() => old.classList.remove('exit'), 500);
+    }, speed);
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "settings": [
+    { "type": "header", "content": "Colors & Sizes" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#1a1a2e" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Border", "default": "#333333" },
+    { "type": "range", "id": "font_size", "min": 10, "max": 18, "step": 1, "unit": "px", "label": "Font size", "default": 13 },
+    { "type": "range", "id": "padding_v", "min": 4, "max": 20, "step": 1, "unit": "px", "label": "Vertical padding", "default": 8 },
+    { "type": "range", "id": "padding_h", "min": 10, "max": 50, "step": 2, "unit": "px", "label": "Horizontal padding", "default": 16 },
+    { "type": "range", "id": "max_width", "min": 800, "max": 1600, "step": 50, "unit": "px", "label": "Max width", "default": 1200 },
+    { "type": "header", "content": "Left – Phone" },
+    { "type": "text", "id": "left_text", "label": "Prefix text", "default": "Support:" },
+    { "type": "checkbox", "id": "show_icon", "label": "Show phone icon", "default": true },
+    { "type": "text", "id": "phone", "label": "Phone number", "default": "+1 (800) 123-4567" },
+    { "type": "header", "content": "Center – Slider" },
+    { "type": "range", "id": "speed", "min": 2, "max": 10, "step": 1, "unit": "s", "label": "Slide duration", "default": 4 },
+    { "type": "header", "content": "Right links" },
+    { "type": "range", "id": "link_gap", "min": 8, "max": 32, "step": 2, "unit": "px", "label": "Gap between links", "default": 16 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "sentence",
+          "label": "Sentence with links",
+          "default": "Get [20% off|#ff6b6b|/sale] and [free shipping|#4ecdc4|/shipping] today!",
+          "info": "Use [text|color|url] to make a colored clickable link."
+        }
+      ]
+    },
+    {
+      "type": "right_link",
+      "name": "Right link",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Link text", "default": "Help" },
+        { "type": "url", "id": "url", "label": "URL" },
+        { "type": "checkbox", "id": "new_tab", "label": "Open in new tab", "default": true }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": " Aroma Announcement Bar",
+      "blocks": [
+        { "type": "slide", "settings": { "sentence": "Enjoy free delivery on [all items|#2ecc71|/collections/all] this week!" } },
+        { "type": "slide", "settings": { "sentence": "New arrivals: [Summer collection|#f39c12|/collections/summer] is live!" } },
+        { "type": "right_link", "settings": { "text": "Track Order" } },
+        { "type": "right_link", "settings": { "text": "Contact" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

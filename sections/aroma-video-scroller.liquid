@@ -1,0 +1,697 @@
+{% comment %}
+  ──────────────────────────────────────────────────────────────────────
+  SECTION: Ultra-Refined Video Reel Scroller
+  Features:
+  - Video Aspect: Exact 9:16 aspect ratio with `object-fit: contain` so videos
+    fit natively without cropping or zooming.
+  - Related Products Drawer: Constrained strictly inside the individual video 
+    card's width, spring-animating directly up from the bottom-center.
+  - Mobile Focus / Under-Stack UI: Displays the main video card sharp and playing,
+    while adjacent videos sit scaled down, blurred, and visually underneath/behind
+    the main card—ready to be tapped or swiped into focus.
+  ──────────────────────────────────────────────────────────────────────
+{% endcomment %}
+
+{% if section.blocks.size > 0 %}
+  <div
+    class="v-reel-section"
+    data-section-id="{{ section.id }}"
+    data-section-type="video-reel"
+  >
+    <div class="v-reel-container">
+      <div class="v-reel-wrapper">
+        {% comment %} Track {% endcomment %}
+        <div class="v-reel-track" id="videoReelTrack">
+          {% for block in section.blocks %}
+            {% assign video = block.settings.video %}
+            {% assign product_1 = block.settings.product_1 %}
+            {% assign product_2 = block.settings.product_2 %}
+
+            <div class="v-reel-item" data-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+              <div class="v-card">
+                <div class="v-media">
+                  {% if video != blank %}
+                    <video
+                      class="v-element"
+                      muted
+                      loop
+                      playsinline
+                      preload="metadata"
+                      poster="{{ video.preview_image | image_url: width: 1920 }}"
+                    >
+                      <source src="{{ video.sources.first.url }}" type="{{ video.sources.first.mime_type }}">
+                    </video>
+
+                    {% comment %} Mute Toggle Button {% endcomment %}
+                    <button class="v-btn v-btn-mute" aria-label="Toggle Audio" data-mute-btn>
+                      <svg class="icon-muted" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+                      <svg class="icon-unmuted v-hidden" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+                    </button>
+
+                    {% comment %} Upward Caret Toggle Button {% endcomment %}
+                    {% if product_1 != blank or product_2 != blank %}
+                      <button class="v-btn v-btn-caret" aria-label="Toggle Products" data-caret-btn>
+                        <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+                      </button>
+
+                      {% comment %} Related Products Drawer (Strictly Fits Card Width) {% endcomment %}
+                      <div class="v-overlay" data-products-overlay>
+                        <div class="v-overlay-grabber"></div>
+                        <div class="v-overlay-header">
+                          <span>Related Products</span>
+                          <button class="v-overlay-close" aria-label="Close" data-close-products>&times;</button>
+                        </div>
+                        <div class="v-overlay-list">
+                          {% if product_1 != blank %}
+                            <a href="{{ product_1.url }}" class="v-product-card">
+                              <img src="{{ product_1.featured_image | image_url: width: 120, height: 120, crop: 'center' }}" width="120" height="120" alt="{{ product_1.title | escape }}" loading="lazy">
+                              <div class="v-product-meta">
+                                <span class="v-product-title">{{ product_1.title }}</span>
+                                <span class="v-product-price">{{ product_1.price | money }}</span>
+                              </div>
+                            </a>
+                          {% endif %}
+
+                          {% if product_2 != blank %}
+                            <a href="{{ product_2.url }}" class="v-product-card">
+                              <img src="{{ product_2.featured_image | image_url: width: 120, height: 120, crop: 'center' }}" width="120" height="120" alt="{{ product_2.title | escape }}" loading="lazy">
+                              <div class="v-product-meta">
+                                <span class="v-product-title">{{ product_2.title }}</span>
+                                <span class="v-product-price">{{ product_2.price | money }}</span>
+                              </div>
+                            </a>
+                          {% endif %}
+                        </div>
+                      </div>
+                    {% endif %}
+
+                  {% else %}
+                    <div class="v-placeholder">
+                      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                      <span>No Media Found</span>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% comment %} Nav Controls {% endcomment %}
+        {% if section.blocks.size > 3 %}
+          <button class="v-nav v-nav-prev" aria-label="Previous" data-nav-prev>
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="v-nav v-nav-next" aria-label="Next" data-nav-next>
+            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Aroma Video Scroller",
+  "class": "shopify-section-video-reel",
+  "blocks": [
+    {
+      "type": "video_card",
+      "name": "Video Item",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video Source"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Related Product 1"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Related Product 2 (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Aroma Video Scroller",
+      "blocks": [
+        { "type": "video_card" },
+        { "type": "video_card" },
+        { "type": "video_card" },
+        { "type": "video_card" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     CORE CONFIGURATION & DESIGN TOKENS
+     ══════════════════════════════════════════════════════════════ */
+  .v-reel-section {
+    --v-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --v-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    --v-radius: 20px;
+    
+    width: 100%;
+    padding: 32px 0;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .v-reel-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 32px;
+    position: relative;
+  }
+
+  .v-reel-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .v-reel-track {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    padding: 16px 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .v-reel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     DESKTOP GRID SIZING (3 CARDS VISIBLE)
+     ══════════════════════════════════════════════════════════════ */
+  .v-reel-item {
+    flex: 0 0 calc((100% - 40px) / 3);
+    max-width: calc((100% - 40px) / 3);
+    scroll-snap-align: start;
+    will-change: transform, opacity, filter;
+    transition: transform 0.45s var(--v-smooth), filter 0.45s var(--v-smooth), opacity 0.45s var(--v-smooth);
+  }
+
+  .v-card {
+    position: relative;
+    width: 100%;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    border-radius: var(--v-radius);
+    overflow: hidden;
+  }
+
+  .v-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background: #000000;
+    border-radius: var(--v-radius);
+    overflow: hidden;
+    transform: translateZ(0);
+  }
+
+  /* Non-zooming, perfectly contained reel video */
+  .v-element {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000000;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     GLASS CONTROLS (MUTE & CARET)
+     ══════════════════════════════════════════════════════════════ */
+  .v-btn {
+    position: absolute;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.25s var(--v-spring), background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .v-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .v-btn:hover {
+    transform: scale(1.12);
+    background: rgba(0, 0, 0, 0.65);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .v-btn-mute {
+    top: 12px;
+    right: 12px;
+  }
+
+  .v-btn-caret {
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .v-btn-caret svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
+    transition: transform 0.3s var(--v-spring);
+  }
+
+  .v-btn-caret:hover {
+    transform: translateX(-50%) scale(1.12);
+  }
+
+  .v-btn-caret.is-active svg {
+    transform: rotate(180deg);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     RELATED PRODUCTS DRAWER (FITS EXACT CARD WIDTH, BOTTOM CENTER)
+     ══════════════════════════════════════════════════════════════ */
+  .v-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%; /* Strictly contained inside the video card */
+    box-sizing: border-box;
+    
+    background: rgba(15, 15, 18, 0.72);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    padding: 12px 14px 16px 14px;
+    border-radius: var(--v-radius) var(--v-radius) 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+
+    /* Upward Spring Entrance from Bottom Center */
+    transform: translateY(102%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.42s var(--v-spring), opacity 0.3s ease;
+  }
+
+  .v-overlay.is-active {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .v-overlay-grabber {
+    width: 30px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.3);
+    margin: 0 auto 10px auto;
+  }
+
+  .v-overlay-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .v-overlay-close {
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    color: #ffffff;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .v-overlay-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: scale(1.08);
+  }
+
+  .v-overlay-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .v-product-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.35s var(--v-smooth), transform 0.35s var(--v-smooth), background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .v-overlay.is-active .v-product-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .v-overlay.is-active .v-product-card:nth-child(1) { transition-delay: 0.06s; }
+  .v-overlay.is-active .v-product-card:nth-child(2) { transition-delay: 0.14s; }
+
+  .v-product-card:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .v-product-card img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .v-product-meta {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .v-product-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .v-product-price {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 2px;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     DESKTOP NAVIGATION ARROWS
+     ══════════════════════════════════════════════════════════════ */
+  .v-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 42px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.25s var(--v-spring), opacity 0.2s ease;
+  }
+
+  .v-nav svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .v-nav:hover {
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .v-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .v-nav-prev { left: -20px; }
+  .v-nav-next { right: -20px; }
+
+  .v-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.4);
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .v-placeholder svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     MOBILE LAYOUT: MAIN ACTIVE VIDEO PLAYING, ADJACENT UNDERNEATH/BLURRED
+     ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    .v-reel-item {
+      flex: 0 0 calc((100% - 20px) / 2);
+      max-width: calc((100% - 20px) / 2);
+    }
+  }
+
+  @media (max-width: 640px) {
+    /* Mobile: clean centered carousel with a deliberate peek of adjacent cards. */
+    .v-reel-container {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .v-reel-track {
+      gap: 14px;
+      padding: 24px 11vw;
+      scroll-padding-inline: 11vw;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+    }
+
+    .v-reel-item {
+      flex: 0 0 78vw;
+      max-width: 78vw;
+      margin: 0;
+      scroll-snap-align: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+
+      /* Keep neighboring cards visible without the cramped/overlapping stack. */
+      transform: scale(0.94);
+      filter: blur(1.5px);
+      opacity: 0.62;
+      pointer-events: auto;
+      transition:
+        transform 0.4s var(--v-smooth),
+        filter 0.4s var(--v-smooth),
+        opacity 0.4s var(--v-smooth);
+    }
+
+    /* Active card stays centered, sharp, and visually dominant. */
+    .v-reel-item.is-focused {
+      z-index: 10;
+      transform: scale(1);
+      filter: blur(0);
+      opacity: 1;
+    }
+
+    /* Comfortable touch targets on smaller screens. */
+    .v-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .v-btn-mute {
+      top: 10px;
+      right: 10px;
+    }
+
+    .v-btn-caret {
+      bottom: 10px;
+    }
+
+    .v-overlay {
+      padding: 10px 10px 12px;
+    }
+
+    .v-product-card {
+      gap: 10px;
+      padding: 7px;
+    }
+
+    .v-product-card img {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+    }
+
+    .v-nav {
+      display: none !important;
+    }
+  }
+
+  .v-hidden { display: none !important; }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const section = document.querySelector('[data-section-type="video-reel"]');
+    if (!section) return;
+
+    const track = section.querySelector('#videoReelTrack');
+    const items = section.querySelectorAll('.v-reel-item');
+    const prevBtn = section.querySelector('[data-nav-prev]');
+    const nextBtn = section.querySelector('[data-nav-next]');
+
+    let currentIndex = 0;
+
+    function updateNav() {
+      if (prevBtn) prevBtn.disabled = currentIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentIndex >= items.length - 1;
+    }
+
+    function scrollToIndex(index) {
+      if (index < 0 || index >= items.length) return;
+      const target = items[index];
+      const offset = target.offsetLeft - (track.offsetWidth / 2) + (target.offsetWidth / 2);
+      track.scrollTo({ left: offset, behavior: 'smooth' });
+      currentIndex = index;
+      updateNav();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollToIndex(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollToIndex(currentIndex + 1));
+
+    // Focus & Video Playback Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const item = entry.target;
+        const video = item.querySelector('.v-element');
+
+        if (entry.isIntersecting) {
+          item.classList.add('is-focused');
+          if (video) {
+            video.play().catch(() => {});
+          }
+        } else {
+          item.classList.remove('is-focused');
+          if (video) {
+            video.pause();
+          }
+          // Close drawer if item loses focus
+          const overlay = item.querySelector('[data-products-overlay]');
+          const caretBtn = item.querySelector('[data-caret-btn]');
+          if (overlay) overlay.classList.remove('is-active');
+          if (caretBtn) caretBtn.classList.remove('is-active');
+        }
+      });
+    }, {
+      root: track,
+      threshold: 0.65
+    });
+
+    items.forEach((item, idx) => {
+      observer.observe(item);
+
+      // Tap adjacent video to switch to it smoothly
+      item.addEventListener('click', (e) => {
+        if (!item.classList.contains('is-focused')) {
+          e.preventDefault();
+          scrollToIndex(idx);
+        }
+      });
+
+      const vid = item.querySelector('.v-element');
+      const muteBtn = item.querySelector('[data-mute-btn]');
+      const caretBtn = item.querySelector('[data-caret-btn]');
+      const overlay = item.querySelector('[data-products-overlay]');
+      const closeBtn = item.querySelector('[data-close-products]');
+
+      // Audio Toggle
+      if (muteBtn && vid) {
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          vid.muted = !vid.muted;
+          muteBtn.querySelector('.icon-muted').classList.toggle('v-hidden', !vid.muted);
+          muteBtn.querySelector('.icon-unmuted').classList.toggle('v-hidden', vid.muted);
+        });
+      }
+
+      // Drawer Open/Close Toggle
+      if (caretBtn && overlay) {
+        caretBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isActive = overlay.classList.toggle('is-active');
+          caretBtn.classList.toggle('is-active', isActive);
+        });
+      }
+
+      if (closeBtn && overlay) {
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          overlay.classList.remove('is-active');
+          if (caretBtn) caretBtn.classList.remove('is-active');
+        });
+      }
+    });
+
+    updateNav();
+  });
+</script>

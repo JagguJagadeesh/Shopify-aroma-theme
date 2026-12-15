@@ -1,0 +1,147 @@
+{% comment %}
+  Custom Mega Menu Snippet
+{% endcomment %}
+
+{% assign linklist = linklists[section.settings.main_linklist] | default: linklists['main-menu'] %}
+
+<nav class="header-menu" role="navigation" aria-label="{{ 'accessibility.menu' | t }}">
+  <ul class="menu-list">
+    {% for link in linklist.links %}
+      <li class="menu-list__item">
+        {% if link.links != blank and section.settings.enable_mega_menu %}
+          <div class="mega-menu">
+            <a href="{{ link.url }}" class="menu-list__link">{{ link.title }}</a>
+            <div class="mega-menu__dropdown">
+              <div class="mega-menu__links-wrapper">
+                <ul class="mega-menu__links">
+                  {% for child in link.links %}
+                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="mega-menu__products-wrapper">
+                {% assign collection_handle = link.handle | append: '-collection' %}
+                {% assign collection = collections[collection_handle] %}
+                {% if collection != blank and collection.products.size > 0 %}
+                  <div class="mega-menu__products">
+                    {% for product in collection.products limit: 4 %}
+                      <div class="mega-menu__product">
+                        <a href="{{ product.url }}">
+                          <img src="{{ product.featured_image | image_url: width: 300 }}" alt="{{ product.title | escape }}" loading="lazy" width="150" height="150">
+                          <div class="product-title">{{ product.title }}</div>
+                        </a>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  {% assign default_collection = collections['all'] %}
+                  {% if default_collection.products.size > 0 %}
+                    <div class="mega-menu__products">
+                      {% for product in default_collection.products limit: 4 %}
+                        <div class="mega-menu__product">
+                          <a href="{{ product.url }}">
+                            <img src="{{ product.featured_image | image_url: width: 300 }}" alt="{{ product.title | escape }}" loading="lazy" width="150" height="150">
+                            <div class="product-title">{{ product.title }}</div>
+                          </a>
+                        </div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ link.url }}" class="menu-list__link">{{ link.title }}</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<style>
+  .menu-list {
+    display: flex;
+    gap: var(--gap-lg, 1.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu-list__item {
+    position: relative;
+  }
+
+  .menu-list__link {
+    text-decoration: none;
+    color: currentColor;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.5rem 0;
+    display: block;
+  }
+
+  .mega-menu {
+    position: relative;
+  }
+
+  .mega-menu__dropdown {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-background, #ffffff);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    border-radius: var(--style-border-radius, 4px);
+    padding: 1.5rem;
+    min-width: 650px;
+    display: none;
+    grid-template-columns: 1fr 2fr;
+    gap: 1.5rem;
+    z-index: 100;
+  }
+
+  .mega-menu:hover .mega-menu__dropdown,
+  .mega-menu:focus-within .mega-menu__dropdown {
+    display: grid;
+  }
+
+  .mega-menu__links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .mega-menu__links li {
+    margin-bottom: 0.5rem;
+  }
+
+  .mega-menu__links a {
+    text-decoration: none;
+    color: currentColor;
+    font-size: 0.875rem;
+  }
+
+  .mega-menu__products {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .mega-menu__product {
+    text-align: center;
+  }
+
+  .mega-menu__product img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--style-border-radius, 4px);
+    object-fit: cover;
+  }
+
+  .mega-menu__product .product-title {
+    font-size: 0.8rem;
+    margin-top: 4px;
+    color: currentColor;
+  }
+</style>

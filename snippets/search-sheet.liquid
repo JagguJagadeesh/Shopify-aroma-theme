@@ -1,0 +1,67 @@
+{% comment %}
+  Slide-out Search Drawer Sheet
+{% endcomment %}
+
+<div class="search-sheet">
+  <button type="button" class="search-sheet__close" data-close-sheet aria-label="Close search">✕</button>
+  <form action="{{ routes.search_url }}" method="get" role="search">
+    <input type="search" name="q" placeholder="{{ 'general.search_placeholder' | t }}" aria-label="{{ 'general.search' | t }}">
+    <input type="hidden" name="type" value="product">
+    <button type="submit">Search</button>
+  </form>
+  <div class="search-sheet__results"></div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const closeBtn = document.querySelector('[data-close-sheet]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function() {
+        const sheet = this.closest('search-sheet-component');
+        if (sheet) {
+          sheet.removeAttribute('open');
+          sheet.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .search-sheet__close {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    float: right;
+    color: currentColor;
+    padding: 0.25rem;
+  }
+
+  .search-sheet form {
+    margin-top: 2.5rem;
+  }
+
+  .search-sheet input[type="search"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(var(--color-foreground-rgb, 0, 0, 0), 0.2);
+    border-radius: var(--style-border-radius, 4px);
+    font-size: 0.95rem;
+    background: transparent;
+    color: currentColor;
+    box-sizing: border-box;
+  }
+
+  .search-sheet button[type="submit"] {
+    margin-top: 0.75rem;
+    width: 100%;
+    padding: 0.65rem 1rem;
+    background: currentColor;
+    color: var(--color-background, #ffffff);
+    border: none;
+    border-radius: var(--style-border-radius, 4px);
+    cursor: pointer;
+    font-weight: 600;
+  }
+</style>

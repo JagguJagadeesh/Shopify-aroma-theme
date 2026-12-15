@@ -1,0 +1,709 @@
+{% comment %}
+  ============================================================
+  Spray Bottle 3D Generator — Shopify Section
+  ============================================================
+{% endcomment %}
+
+<section 
+  id="spray-forge-{{ section.id }}"
+  class="spray-forge"
+  data-section-id="{{ section.id }}"
+  style="
+    --sf-accent: {{ section.settings.accent_color }};
+    --sf-bg: {{ section.settings.bg_color }};
+    --sf-text: {{ section.settings.text_color }};
+  ">
+
+  <!-- VIEWPORT -->
+  <div class="spray-forge__viewport" id="sf-viewport-{{ section.id }}"></div>
+
+  <!-- CONTROL PANEL -->
+  <div class="spray-forge__panel" id="sf-panel-{{ section.id }}">
+
+    <div class="spray-forge__brand">
+      <span class="spray-forge__dot"></span>
+      <h2>{{ section.settings.panel_title | default: "Spray Bottle Forge" }}</h2>
+    </div>
+
+    <!-- Materials -->
+    <div class="spray-forge__group">
+      <div class="spray-forge__group-title">Materials</div>
+      <div class="spray-forge__row">
+        <label>Liquid</label>
+        <input type="color" id="sf-liquid-{{ section.id }}" value="{{ section.settings.liquid_default }}">
+      </div>
+      <div class="spray-forge__row">
+        <label>Cap / Pump</label>
+        <input type="color" id="sf-cap-{{ section.id }}" value="{{ section.settings.cap_default }}">
+      </div>
+      <div class="spray-forge__row">
+        <label>Accent</label>
+        <input type="color" id="sf-accent-{{ section.id }}" value="{{ section.settings.accent_default }}">
+      </div>
+      <div class="spray-forge__row">
+        <label>Glass tint</label>
+        <input type="color" id="sf-glass-{{ section.id }}" value="{{ section.settings.glass_default }}">
+      </div>
+    </div>
+
+    <!-- Shape -->
+    <div class="spray-forge__group">
+      <div class="spray-forge__group-title">Shape</div>
+      <div class="spray-forge__row">
+        <label>Liquid level</label>
+        <input type="range" id="sf-fill-{{ section.id }}" min="20" max="90" value="{{ section.settings.fill_default }}">
+      </div>
+      <div class="spray-forge__row">
+        <label>Body width</label>
+        <input type="range" id="sf-width-{{ section.id }}" min="70" max="130" value="{{ section.settings.width_default }}">
+      </div>
+    </div>
+
+    <!-- Render & Spray -->
+    <div class="spray-forge__group">
+      <div class="spray-forge__group-title">FX & Controls</div>
+      <div class="spray-forge__row">
+        <label>Continuous Spray</label>
+        <button class="spray-forge__toggle on" id="sf-spray-{{ section.id }}" type="button"></button>
+      </div>
+      <div class="spray-forge__row">
+        <label>Glass Transmission</label>
+        <button class="spray-forge__toggle on" id="sf-trans-{{ section.id }}" type="button"></button>
+      </div>
+      <div class="spray-forge__row">
+        <label>Auto‑rotate</label>
+        <button class="spray-forge__toggle on" id="sf-spin-{{ section.id }}" type="button"></button>
+      </div>
+      <div class="spray-forge__row">
+        <label>Show dip tube</label>
+        <button class="spray-forge__toggle on" id="sf-tube-{{ section.id }}" type="button"></button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <button class="spray-forge__btn" id="sf-download-{{ section.id }}" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      {{ section.settings.download_label | default: "Download .glb" }}
+    </button>
+
+    <button class="spray-forge__btn spray-forge__btn--alt" id="sf-reset-{{ section.id }}" type="button">
+      Reset
+    </button>
+
+  </div>
+
+  <div class="spray-forge__hint">
+    Drag to orbit · Scroll to zoom
+  </div>
+
+  <div class="spray-forge__toast" id="sf-toast-{{ section.id }}">
+    Model downloaded ✓
+  </div>
+
+</section>
+
+<style>
+#spray-forge-{{ section.id }}.spray-forge,
+#spray-forge-{{ section.id }} {
+  --sf-accent: #c9a86a;
+  --sf-bg: #0b0b0d;
+  --sf-text: #f4f1ea;
+  --sf-panel-bg: rgba(18,18,22,.82);
+  --sf-line: rgba(255,255,255,.09);
+
+  position: relative;
+  width: 100%;
+  height: {{ section.settings.section_height }}px;
+  min-height: 500px;
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', Arial, sans-serif;
+  isolation: isolate;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+#spray-forge-{{ section.id }} .spray-forge__viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__panel {
+  position: absolute;
+  top: 18px; left: 18px;
+  z-index: 20;
+  width: 272px;
+  background: var(--sf-panel-bg);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--sf-line);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 24px 60px -20px rgba(0,0,0,.9);
+  max-height: calc(100% - 36px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__brand {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+}
+#spray-forge-{{ section.id }} .spray-forge__dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sf-accent);
+  box-shadow: 0 0 12px var(--sf-accent);
+}
+#spray-forge-{{ section.id }} .spray-forge__brand h2 {
+  font-size: 12px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--sf-text); margin: 0;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__group { margin-bottom: 14px; }
+#spray-forge-{{ section.id }} .spray-forge__group-title {
+  font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+  color: #6f6c66; font-weight: 600; margin-bottom: 8px;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 0; font-size: 12.5px; color: #c9c6bf;
+}
+#spray-forge-{{ section.id }} .spray-forge__row label { flex: 1; cursor: pointer; }
+
+#spray-forge-{{ section.id }} input[type=color] {
+  -webkit-appearance: none; appearance: none;
+  width: 36px; height: 24px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 7px; background: transparent; cursor: pointer; padding: 2px;
+}
+#spray-forge-{{ section.id }} input[type=color]::-webkit-color-swatch { border: none; border-radius: 5px; }
+
+#spray-forge-{{ section.id }} input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 110px; height: 3px; background: rgba(255,255,255,.14); border-radius: 3px;
+}
+#spray-forge-{{ section.id }} input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px;
+  border-radius: 50%; background: var(--sf-accent); cursor: pointer;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__toggle {
+  position: relative; width: 38px; height: 21px;
+  border-radius: 20px; background: rgba(255,255,255,.12);
+  cursor: pointer; transition: background .25s; border: none; padding: 0;
+}
+#spray-forge-{{ section.id }} .spray-forge__toggle::after {
+  content: ""; position: absolute; top: 2.5px; left: 2.5px;
+  width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  transition: transform .25s cubic-bezier(.22,1,.36,1);
+}
+#spray-forge-{{ section.id }} .spray-forge__toggle.on { background: var(--sf-accent); }
+#spray-forge-{{ section.id }} .spray-forge__toggle.on::after { transform: translateX(17px); }
+
+#spray-forge-{{ section.id }} .spray-forge__btn {
+  width: 100%; padding: 13px; border: none; border-radius: 13px;
+  background: linear-gradient(135deg, var(--sf-accent), #b08d4a);
+  color: #0b0b0d; font-size: 12.5px; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;
+}
+#spray-forge-{{ section.id }} .spray-forge__btn--alt {
+  background: rgba(255,255,255,.07); color: var(--sf-text);
+  border: 1px solid rgba(255,255,255,.12); margin-top: 8px;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__hint {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #5c5952;
+}
+
+#spray-forge-{{ section.id }} .spray-forge__toast {
+  position: absolute; bottom: 80px; left: 50%; transform: translate(-50%, 20px);
+  background: var(--sf-accent); color: #0b0b0d; padding: 11px 22px; border-radius: 100px;
+  font-size: 12.5px; font-weight: 600; opacity: 0; transition: all .35s; z-index: 30;
+}
+#spray-forge-{{ section.id }} .spray-forge__toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls }   from 'three/addons/controls/OrbitControls.js';
+import { GLTFExporter }    from 'three/addons/exporters/GLTFExporter.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+(function() {
+  const SID = '{{ section.id }}';
+  const root = document.getElementById('spray-forge-' + SID);
+  if (!root) return;
+
+  const viewport   = document.getElementById('sf-viewport-' + SID);
+  const liquidIn   = document.getElementById('sf-liquid-' + SID);
+  const capIn      = document.getElementById('sf-cap-' + SID);
+  const accentIn   = document.getElementById('sf-accent-' + SID);
+  const glassIn    = document.getElementById('sf-glass-' + SID);
+  const fillIn     = document.getElementById('sf-fill-' + SID);
+  const widthIn    = document.getElementById('sf-width-' + SID);
+  const sprayBtn   = document.getElementById('sf-spray-' + SID);
+  const transBtn   = document.getElementById('sf-trans-' + SID);
+  const spinBtn    = document.getElementById('sf-spin-' + SID);
+  const tubeBtn    = document.getElementById('sf-tube-' + SID);
+  const dlBtn      = document.getElementById('sf-download-' + SID);
+  const resetBtn   = document.getElementById('sf-reset-' + SID);
+  const toast      = document.getElementById('sf-toast-' + SID);
+
+  /* 1. SCENE SETUP */
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace    = THREE.SRGBColorSpace;
+  renderer.toneMapping         = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled   = true;
+  renderer.shadowMap.type      = THREE.PCFSoftShadowMap;
+  viewport.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0b0d);
+  scene.fog = new THREE.Fog(0x0b0b0d, 12, 26);
+
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  camera.position.set(3.8, 3.2, 6.2);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping   = true;
+  controls.dampingFactor   = 0.05;
+  controls.target.set(0, 2.0, 0);
+  controls.autoRotate       = true;
+  controls.autoRotateSpeed  = 1.1;
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  /* 2. LIGHTS */
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x111116, 0.6));
+  
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+  keyLight.position.set(5, 9, 6);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0x80b0ff, 1.2);
+  fillLight.position.set(-6, 4, -4);
+  scene.add(fillLight);
+
+  /* 3. STATE & MATERIALS */
+  const state = {
+    liquid: liquidIn.value,
+    cap:    capIn.value,
+    accent: accentIn.value,
+    glass:  glassIn.value,
+    fill:   parseInt(fillIn.value, 10) / 100,
+    width:  parseInt(widthIn.value, 10) / 100,
+    useTransmission: true,
+    showTube: true,
+    isSpraying: true
+  };
+
+  let matGlass, matLiquid, matCap, matAccent, matMetal, matDark;
+
+  function buildMaterials() {
+    matGlass = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(state.glass),
+      roughness: 0.02,
+      metalness: 0.0,
+      ior: 1.52,
+      transmission: state.useTransmission ? 0.96 : 0.0,
+      opacity: state.useTransmission ? 1.0 : 0.25,
+      transparent: true,
+      thickness: 0.6,
+      dispersion: 0.015,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02
+    });
+
+    matLiquid = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(state.liquid),
+      roughness: 0.08,
+      metalness: 0.0,
+      transmission: state.useTransmission ? 0.65 : 0.0,
+      opacity: 0.88,
+      transparent: true,
+      thickness: 1.2
+    });
+
+    matCap = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.cap),
+      roughness: 0.25,
+      metalness: 0.05
+    });
+
+    matAccent = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.accent),
+      roughness: 0.2,
+      metalness: 0.85
+    });
+
+    matMetal = new THREE.MeshStandardMaterial({ color: 0xd0d0d4, roughness: 0.18, metalness: 0.95 });
+    matDark  = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.4, metalness: 0.1 });
+  }
+  buildMaterials();
+
+  /* 4. SMOOTH LATHE GEOMETRIES (256 segments) */
+  function lathe(profile, segments = 256) {
+    const pts = profile.map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(pts, segments);
+  }
+
+  const BOTTLE_PROFILE = [
+    [0.00, 0.00], [0.65, 0.00], [0.85, 0.04], [0.94, 0.14],
+    [0.98, 0.28], [1.00, 0.50], [1.00, 2.05], [0.98, 2.22],
+    [0.92, 2.40], [0.75, 2.58], [0.52, 2.72], [0.42, 2.84],
+    [0.42, 3.12], [0.45, 3.16], [0.00, 3.22]
+  ];
+
+  const LIQUID_PROFILE = [
+    [0.00, 0.00], [0.60, 0.00], [0.80, 0.04], [0.89, 0.14],
+    [0.93, 0.28], [0.95, 0.50], [0.95, 2.05], [0.00, 2.05]
+  ];
+
+  /* 5. SPRAY PARTICLE SYSTEM */
+  const particleCount = 200;
+  const particleGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  const velocities = [];
+
+  const nozzleOrigin = new THREE.Vector3(0.84, 3.90, 0);
+
+  for (let i = 0; i < particleCount; i++) {
+    positions[i * 3]     = nozzleOrigin.x;
+    positions[i * 3 + 1] = nozzleOrigin.y;
+    positions[i * 3 + 2] = nozzleOrigin.z;
+
+    velocities.push({
+      vx: 0.04 + Math.random() * 0.05,
+      vy: (Math.random() - 0.5) * 0.015,
+      vz: (Math.random() - 0.5) * 0.015,
+      life: Math.random() * 1.0
+    });
+  }
+
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  const particleMat = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.035,
+    transparent: true,
+    opacity: 0.45,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const sprayParticles = new THREE.Points(particleGeo, particleMat);
+  scene.add(sprayParticles);
+
+  /* 6. BUILD BOTTLE */
+  const bottle = new THREE.Group();
+  bottle.name = 'SprayBottle';
+  scene.add(bottle);
+
+  let tubeMesh;
+
+  function buildBottle() {
+    while (bottle.children.length) {
+      const c = bottle.children.pop();
+      c.geometry?.dispose();
+    }
+
+    const W = state.width;
+
+    // Glass Body
+    const body = new THREE.Mesh(lathe(BOTTLE_PROFILE), matGlass);
+    body.scale.set(W, 1, W);
+    body.castShadow = true;
+    bottle.add(body);
+
+    // Liquid Body
+    const fillTop = 0.72 + (2.05 - 0.72) * state.fill;
+    const clipped = LIQUID_PROFILE.filter(([x, y]) => y <= fillTop);
+    const lastX = clipped.length ? clipped[clipped.length - 1][0] : 0.9;
+    clipped.push([lastX * 0.99, fillTop], [0.0, fillTop]);
+
+    const liquid = new THREE.Mesh(lathe(clipped), matLiquid);
+    liquid.scale.set(W, 1, W);
+    liquid.position.y = 0.02;
+    bottle.add(liquid);
+
+    // Smooth Curved Pump Head
+    const headGeo = new THREE.CylinderGeometry(0.32, 0.35, 0.55, 64);
+    const head = new THREE.Mesh(headGeo, matCap);
+    head.position.y = 3.90;
+    head.castShadow = true;
+    bottle.add(head);
+
+    // Collar Ring
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.49, 0.45, 64), matCap);
+    collar.position.y = 3.09;
+    bottle.add(collar);
+
+    // Metallic Accent Band
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.485, 0.015, 16, 128), matAccent);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 3.32;
+    bottle.add(ring);
+
+    // Nozzle Arm & Tip
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.45, 32), matCap);
+    arm.rotation.z = -Math.PI / 2;
+    arm.position.set(0.52, 3.90, 0);
+    bottle.add(arm);
+
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.06, 32), matAccent);
+    tip.rotation.z = -Math.PI / 2;
+    tip.position.set(0.78, 3.90, 0);
+    bottle.add(tip);
+
+    // Dip Tube
+    tubeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.7, 32), matGlass);
+    tubeMesh.position.y = 1.50;
+    tubeMesh.visible = state.showTube;
+    bottle.add(tubeMesh);
+  }
+  buildBottle();
+
+  /* 7. RESIZE & ANIMATION LOOP */
+  function resize() {
+    const w = viewport.clientWidth || 1;
+    const h = viewport.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const delta = clock.getDelta();
+    const time = clock.getElapsedTime();
+
+    // Floating idle animation
+    bottle.position.y = Math.sin(time * 1.2) * 0.03;
+
+    // Particle Spray System logic
+    if (state.isSpraying) {
+      sprayParticles.visible = true;
+      const posAttr = particleGeo.attributes.position;
+      const worldNozzle = nozzleOrigin.clone().applyMatrix4(bottle.matrixWorld);
+
+      for (let i = 0; i < particleCount; i++) {
+        velocities[i].life += delta * 1.5;
+
+        if (velocities[i].life > 1.0) {
+          velocities[i].life = 0;
+          posAttr.setXYZ(i, worldNozzle.x, worldNozzle.y, worldNozzle.z);
+        } else {
+          const px = posAttr.getX(i) + velocities[i].vx;
+          const py = posAttr.getY(i) + velocities[i].vy;
+          const pz = posAttr.getZ(i) + velocities[i].vz;
+          posAttr.setXYZ(i, px, py, pz);
+        }
+      }
+      posAttr.needsUpdate = true;
+    } else {
+      sprayParticles.visible = false;
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  /* 8. UI CONTROLS WIRING */
+  liquidIn.addEventListener('input', e => { state.liquid = e.target.value; matLiquid.color.set(state.liquid); });
+  capIn.addEventListener('input', e => { state.cap = e.target.value; matCap.color.set(state.cap); });
+  accentIn.addEventListener('input', e => { 
+    state.accent = e.target.value; 
+    matAccent.color.set(state.accent);
+    root.style.setProperty('--sf-accent', state.accent);
+  });
+  glassIn.addEventListener('input', e => { state.glass = e.target.value; matGlass.color.set(state.glass); });
+
+  fillIn.addEventListener('input', e => { state.fill = e.target.value / 100; buildBottle(); });
+  widthIn.addEventListener('input', e => { state.width = e.target.value / 100; buildBottle(); });
+
+  sprayBtn.addEventListener('click', () => {
+    sprayBtn.classList.toggle('on');
+    state.isSpraying = sprayBtn.classList.contains('on');
+  });
+
+  transBtn.addEventListener('click', () => {
+    transBtn.classList.toggle('on');
+    state.useTransmission = transBtn.classList.contains('on');
+    buildMaterials();
+    buildBottle();
+  });
+
+  spinBtn.addEventListener('click', () => {
+    spinBtn.classList.toggle('on');
+    controls.autoRotate = spinBtn.classList.contains('on');
+  });
+
+  tubeBtn.addEventListener('click', () => {
+    tubeBtn.classList.toggle('on');
+    state.showTube = tubeBtn.classList.contains('on');
+    if (tubeMesh) tubeMesh.visible = state.showTube;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    buildMaterials();
+    buildBottle();
+  });
+
+  /* 9. GLB EXPORT */
+  dlBtn.addEventListener('click', () => {
+    sprayParticles.visible = false; // Exclude particles from output GLB
+    bottle.updateMatrixWorld(true);
+
+    const exporter = new GLTFExporter();
+    exporter.parse(
+      bottle,
+      result => {
+        const blob = new Blob([result], { type: 'model/gltf-binary' });
+        const url  = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '{{ section.settings.file_name | default: "spray-bottle" }}.glb';
+        a.click();
+        URL.revokeObjectURL(url);
+        
+        if (state.isSpraying) sprayParticles.visible = true;
+
+        if (toast) {
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+      },
+      err => { console.error('Export error:', err); },
+      { binary: true }
+    );
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "3D Spray Generator",
+  "tag": "section",
+  "class": "section-spray-forge",
+  "settings": [
+    {
+      "type": "range",
+      "id": "section_height",
+      "label": "Section Height (px)",
+      "min": 400,
+      "max": 1200,
+      "step": 20,
+      "default": 820
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#0b0b0d"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#f4f1ea"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "UI Accent Color",
+      "default": "#c9a86a"
+    },
+    {
+      "type": "text",
+      "id": "panel_title",
+      "label": "Panel Title",
+      "default": "Spray Bottle Forge"
+    },
+    {
+      "type": "text",
+      "id": "download_label",
+      "label": "Download Button Label",
+      "default": "Download .glb"
+    },
+    {
+      "type": "color",
+      "id": "liquid_default",
+      "label": "Liquid Color",
+      "default": "#7fb8c9"
+    },
+    {
+      "type": "color",
+      "id": "cap_default",
+      "label": "Cap / Pump Color",
+      "default": "#f2f0eb"
+    },
+    {
+      "type": "color",
+      "id": "accent_default",
+      "label": "Accent Color (metal)",
+      "default": "#c9a86a"
+    },
+    {
+      "type": "color",
+      "id": "glass_default",
+      "label": "Glass Tint",
+      "default": "#eef3f7"
+    },
+    {
+      "type": "range",
+      "id": "fill_default",
+      "label": "Liquid Level (%)",
+      "min": 20,
+      "max": 90,
+      "step": 1,
+      "default": 62
+    },
+    {
+      "type": "range",
+      "id": "width_default",
+      "label": "Body Width (%)",
+      "min": 70,
+      "max": 130,
+      "step": 1,
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "3D Spray Generator"
+    }
+  ]
+}
+{% endschema %}

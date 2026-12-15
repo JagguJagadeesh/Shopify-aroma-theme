@@ -1,0 +1,138 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "t:names.header",
+  "sections": {
+    "aura_announcements_mQtM89": {
+      "type": "aura-announcements",
+      "blocks": {
+        "slide_gehxP9": {
+          "type": "slide",
+          "settings": {
+            "sentence": "Enjoy free delivery on [all items|#ec0101|/collections/all] this week!"
+          }
+        },
+        "slide_mhWN9W": {
+          "type": "slide",
+          "settings": {
+            "sentence": "New arrivals: [Summer collection|#ec0101|/collections/summer] is live!"
+          }
+        },
+        "right_link_imyDg8": {
+          "type": "right_link",
+          "settings": {
+            "text": "India",
+            "url": "shopify://collections/frontpage",
+            "new_tab": true
+          }
+        },
+        "right_link_BQdD6z": {
+          "type": "right_link",
+          "settings": {
+            "text": "Srilanka",
+            "url": "shopify://collections/frontpage",
+            "new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "slide_gehxP9",
+        "slide_mhWN9W",
+        "right_link_imyDg8",
+        "right_link_BQdD6z"
+      ],
+      "name": " Aroma Announcement Bar",
+      "settings": {
+        "bg_color": "#f6f6f8",
+        "text_color": "#626362",
+        "border_color": "#000000",
+        "font_size": 13,
+        "padding_v": 8,
+        "padding_h": 16,
+        "max_width": 1200,
+        "left_text": "",
+        "show_icon": true,
+        "phone": "+1 (800) 123-4567",
+        "speed": 4,
+        "link_gap": 16
+      }
+    },
+    "header_gqjet6": {
+      "type": "header",
+      "blocks": {
+        "header-logo": {
+          "type": "_header-logo",
+          "static": true,
+          "settings": {
+            "hide_logo_on_home_page": false,
+            "padding-block-start": 0,
+            "padding-block-end": 0
+          },
+          "blocks": {}
+        },
+        "header-menu": {
+          "type": "_header-menu",
+          "static": true,
+          "settings": {
+            "menu": "main-menu",
+            "background_color": "{{ settings.color_palette.background }}",
+            "text_color": "",
+            "type_font_primary_size": "1rem",
+            "menu_font_style": "inverse",
+            "type_font_primary_link": "heading",
+            "type_case_primary_link": "none",
+            "menu_style": "featured_products",
+            "featured_products_aspect_ratio": "adapt",
+            "featured_collections_aspect_ratio": "16 / 9",
+            "image_border_radius": 0,
+            "navigation_bar": false,
+            "background_color_navigation_bar": "{{ settings.color_palette.background }}",
+            "text_color_navigation_bar": "",
+            "drawer_accordion": false,
+            "drawer_accordion_expand_first": false,
+            "drawer_dividers": false
+          },
+          "blocks": {}
+        }
+      },
+      "name": "Aroma Header",
+      "settings": {
+        "logo_position": "left",
+        "main_linklist": "main-menu",
+        "enable_mega_menu": true,
+        "show_search": true,
+        "search_placeholders": "Search products..., What are you looking for?, Discover essentials...",
+        "section_width": "full-width",
+        "section_height": "standard",
+        "enable_sticky_header": "always",
+        "border_width": 0,
+        "bottom_border_color": "",
+        "background_color_top": "",
+        "text_color_top": "",
+        "background_color_bottom": "",
+        "text_color_bottom": "",
+        "bubble_style": "default",
+        "bubble_background_color": "",
+        "bubble_text_color": "",
+        "enable_transparent_header_home": false,
+        "text_color_transparent_home": "",
+        "enable_transparent_header_product": false,
+        "text_color_transparent_product": "",
+        "enable_transparent_header_collection": false,
+        "text_color_transparent_collection": ""
+      }
+    }
+  },
+  "order": [
+    "aura_announcements_mQtM89",
+    "header_gqjet6"
+  ]
+}

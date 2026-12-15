@@ -1,0 +1,577 @@
+{% comment %}
+  ============================================================
+  AROMA-MAGIC HEADER – FULLY RESPONSIVE & ROBUST
+  ============================================================
+{% endcomment %}
+
+{% liquid
+  # Transparent header configuration
+  assign transparent = false
+  if section.settings.enable_transparent_header_home and template.name == 'index'
+    assign transparent = 'always'
+    assign transparent_text_color_setting = section.settings.text_color_transparent_home
+  elsif section.settings.enable_transparent_header_product and template.name == 'product'
+    assign transparent = 'always'
+    assign transparent_text_color_setting = section.settings.text_color_transparent_product
+  elsif section.settings.enable_transparent_header_collection and template.name == 'collection'
+    assign transparent = 'always'
+    assign transparent_text_color_setting = section.settings.text_color_transparent_collection
+  endif
+
+  if section.settings.enable_sticky_header == 'always'
+    assign sticky = 'always'
+  elsif section.settings.enable_sticky_header == 'scroll-up'
+    assign sticky = 'scroll-up'
+  endif
+
+  if transparent and sticky
+    assign transparent = 'not-sticky'
+  endif
+
+  assign text_color_transparent = transparent_text_color_setting | default: settings.page_text_color
+  assign transparent_text_brightness = text_color_transparent | color_brightness
+  if transparent_text_brightness > 128
+    assign transparent_text_contrast = 'var(--palette-darkest, #000000)'
+  else
+    assign transparent_text_contrast = 'var(--palette-lightest, #ffffff)'
+  endif
+
+  # Cart bubble overrides
+  assign cart_bubble_color_override = false
+  if section.settings.bubble_style == 'custom'
+    assign cart_bubble_color_override = true
+    assign cart_bubble_background = section.settings.bubble_background_color | default: settings.page_text_color
+    assign cart_bubble_text = section.settings.bubble_text_color | default: settings.page_background_color
+  endif
+
+  # Capture theme elements
+  capture logo
+    content_for 'block', type: '_header-logo', id: 'header-logo'
+  endcapture
+
+  if section.settings.enable_mega_menu
+    capture menu
+      render 'header-menu-custom', section: section
+    endcapture
+  else
+    capture menu
+      content_for 'block', type: '_header-menu', id: 'header-menu'
+    endcapture
+  endif
+
+  capture drawer_menu
+    render 'mobile-drawer-menu', section: section
+  endcapture
+
+  capture actions
+    render 'header-actions-custom', section: section
+  endcapture
+
+  capture drawer_search
+    render 'search-sheet', section: section
+  endcapture
+
+  assign header_height_class = ''
+  if section.settings.section_height == 'compact'
+    assign header_height_class = ' header--compact'
+  endif
+  assign class = 'header' | append: header_height_class
+%}
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    {% if settings.logo %}
+      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% endif %}
+    "url": {{ request.origin | append: page.url | json }}
+  }
+</script>
+
+<header-component
+  id="header-component"
+  class="{{ class }}"
+  data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
+  data-bubble-style="{{ section.settings.bubble_style }}"
+  {% if transparent %}transparent="{{ transparent }}"{% endif %}
+  {% if sticky %}sticky="{{ sticky }}"{% endif %}
+  data-skip-node-update
+  data-scroll-direction="none"
+  data-header-rows="single"
+  style="
+    --color-background-top-row: {{ section.settings.background_color_top | default: 'transparent' }};
+    --color-background-bottom-row: {{ section.settings.background_color_bottom | default: 'transparent' }};
+    {% if transparent and text_color_transparent != blank %}
+      --color-transparent-text: {{ text_color_transparent }};
+      --color-transparent-text-contrast: {{ transparent_text_contrast }};
+    {% endif %}
+    {% if cart_bubble_color_override %}
+      --cart-bubble-background: {{ cart_bubble_background }};
+      --cart-bubble-text: {{ cart_bubble_text }};
+    {% endif %}
+  "
+>
+  <div class="header__underlay header__underlay-closed"></div>
+  <div class="header__underlay header__underlay-open"></div>
+
+  {%- if request.page_type == 'index' -%}
+    <h1 class="visually-hidden">{{ shop.name }}</h1>
+  {%- endif -%}
+
+  <div 
+    class="header__row header__row--top section section--full-width-margin section--{{ section.settings.section_width }}"
+    style="--border-bottom-width: {{ section.settings.border_width }}px; --border-bottom-color: {{ section.settings.bottom_border_color | default: 'var(--color-border, #e5e5e5)' }};"
+  >
+    <div class="header__columns">
+      <!-- Left Column: Mobile Menu Toggle + Logo -->
+      <div class="header__column header__column--left">
+        <button 
+          type="button"
+          class="header__icon--menu mobile-only" 
+          data-drawer-toggle 
+          aria-label="{{ 'general.menu' | t }}"
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <span class="visually-hidden">{{ 'general.menu' | t }}</span>
+        </button>
+        <div class="header__logo-wrapper">
+          {{ logo }}
+        </div>
+      </div>
+
+      <!-- Center Column: Navigation Menu (desktop only) -->
+      <div class="header__column header__column--center desktop-only">
+        {{ menu }}
+      </div>
+
+      <!-- Right Column: Actions / Search / Cart -->
+      <div class="header__column header__column--right">
+        {{ actions }}
+      </div>
+    </div>
+  </div>
+
+  <mobile-drawer-component aria-hidden="true">
+    {{ drawer_menu }}
+  </mobile-drawer-component>
+
+  <search-sheet-component aria-hidden="true">
+    {{ drawer_search }}
+  </search-sheet-component>
+</header-component>
+
+<script src="{{ 'header.js' | asset_url }}" type="module" defer></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Rotating Placeholders Logic
+    const searchInput = document.querySelector('.header__search-inline input[data-placeholders]');
+    if (searchInput) {
+      const placeholders = searchInput.dataset.placeholders.split(',').map(s => s.trim()).filter(Boolean);
+      if (placeholders.length > 1) {
+        let index = 0;
+        setInterval(() => {
+          index = (index + 1) % placeholders.length;
+          searchInput.placeholder = placeholders[index];
+        }, 3500);
+      }
+    }
+
+    // Drawer Component Toggles
+    const drawer = document.querySelector('mobile-drawer-component');
+    const hamburger = document.querySelector('[data-drawer-toggle]');
+    if (hamburger && drawer) {
+      hamburger.addEventListener('click', () => {
+        const isOpen = drawer.hasAttribute('open');
+        isOpen ? drawer.removeAttribute('open') : drawer.setAttribute('open', '');
+        drawer.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+      });
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) {
+          drawer.removeAttribute('open');
+          drawer.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+
+    // Search Sheet Toggles
+    const sheet = document.querySelector('search-sheet-component');
+    const searchIcon = document.querySelector('[data-search-toggle]');
+    if (searchIcon && sheet) {
+      searchIcon.addEventListener('click', () => {
+        const isOpen = sheet.hasAttribute('open');
+        isOpen ? sheet.removeAttribute('open') : sheet.setAttribute('open', '');
+        sheet.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+      });
+      sheet.addEventListener('click', (e) => {
+        if (e.target === sheet) {
+          sheet.removeAttribute('open');
+          sheet.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  /* ===== Z-INDEX FIX ===== */
+  .header-section {
+    z-index: 9999 !important;
+    position: relative;
+  }
+  .header__row {
+    z-index: 9999 !important;
+  }
+  .mega-menu__dropdown {
+    z-index: 10000 !important;
+  }
+  mobile-drawer-component,
+  search-sheet-component {
+    z-index: 10001 !important;
+  }
+
+  /* ===== BASE LAYOUT ===== */
+  body {
+    --header-height: 60px;
+    --header-group-height: var(--header-height);
+  }
+
+  .header {
+    display: block;
+    background: var(--color-background-top-row, transparent);
+    width: 100%;
+  }
+
+  .header__row--top {
+    border-bottom: var(--border-bottom-width, 0px) solid var(--border-bottom-color, transparent);
+  }
+
+  .header__columns {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--gap-md, 1rem);
+    padding: 0.75rem var(--page-margin, 1rem);
+    max-width: 100%;
+  }
+
+  .header__column--left {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm, 0.75rem);
+  }
+  .header__column--center {
+    justify-self: center;
+  }
+  .header__column--right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md, 1rem);
+  }
+
+  /* ===== RESPONSIVE RULES ===== */
+  .desktop-only { display: flex; }
+  .mobile-only { display: none !important; }
+
+  @media screen and (max-width: 768px) {
+    .desktop-only { display: none !important; }
+    .mobile-only { display: inline-flex !important; }
+
+    .header__columns {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      padding-block: 0.5rem;
+    }
+
+    .header__icon--menu {
+      background: none;
+      border: none;
+      padding: 0.25rem;
+      cursor: pointer;
+      color: currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header__icon--menu svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .header__logo-wrapper {
+      justify-self: center;
+      text-align: center;
+    }
+
+    .header__search-inline {
+      display: none !important;
+    }
+
+    .header-actions__icons {
+      gap: 0.25rem;
+    }
+    .header-actions__action svg {
+      width: 28px !important;
+      height: 28px !important;
+    }
+    .cart-bubble {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      top: -4px;
+      right: -4px;
+    }
+  }
+
+  /* ===== OVERLAYS ===== */
+  mobile-drawer-component,
+  search-sheet-component {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+  }
+
+  mobile-drawer-component[open],
+  search-sheet-component[open] {
+    display: block;
+  }
+
+  .mobile-drawer,
+  .search-sheet {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 85%;
+    max-width: 360px;
+    background: var(--color-background, #ffffff);
+    padding: 1.5rem;
+    overflow-y: auto;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 20px rgba(0,0,0,0.15);
+  }
+
+  .mobile-drawer { left: 0; transform: translateX(-100%); }
+  .search-sheet { right: 0; transform: translateX(100%); }
+
+  mobile-drawer-component[open] .mobile-drawer,
+  search-sheet-component[open] .search-sheet {
+    transform: translateX(0);
+  }
+
+  .cart-bubble {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: var(--cart-bubble-background, currentColor);
+    color: var(--cart-bubble-text, #ffffff);
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 99px;
+    line-height: 1;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "class": "header-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo Setup"
+    },
+    {
+      "type": "select",
+      "id": "logo_position",
+      "label": "Logo Position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "main_linklist",
+      "label": "Main Menu Linklist",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mega_menu",
+      "label": "Enable Mega Menu",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show Search",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholders",
+      "label": "Search Placeholders (comma separated)",
+      "default": "Search products..., What are you looking for?, Discover essentials..."
+    },
+    {
+      "type": "header",
+      "content": "Layout & Design"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Container Width",
+      "options": [
+        { "value": "page-width", "label": "Page Width" },
+        { "value": "full-width", "label": "Full Width" }
+      ],
+      "default": "full-width"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Header Height",
+      "options": [
+        { "value": "compact", "label": "Compact" },
+        { "value": "standard", "label": "Standard" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "select",
+      "id": "enable_sticky_header",
+      "label": "Sticky Header Behavior",
+      "options": [
+        { "value": "always", "label": "Always Sticky" },
+        { "value": "scroll-up", "label": "Sticky on Scroll Up" },
+        { "value": "never", "label": "Disabled" }
+      ],
+      "default": "always"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Bottom Border Thickness",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "bottom_border_color",
+      "label": "Bottom Border Color"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color_top",
+      "label": "Top Row Background"
+    },
+    {
+      "type": "color",
+      "id": "text_color_top",
+      "label": "Top Row Text Color"
+    },
+    {
+      "type": "color",
+      "id": "background_color_bottom",
+      "label": "Bottom Row Background"
+    },
+    {
+      "type": "color",
+      "id": "text_color_bottom",
+      "label": "Bottom Row Text Color"
+    },
+    {
+      "type": "header",
+      "content": "Cart Badge Customization"
+    },
+    {
+      "type": "select",
+      "id": "bubble_style",
+      "label": "Badge Style",
+      "options": [
+        { "value": "default", "label": "Default Theme Style" },
+        { "value": "custom", "label": "Custom Colors" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "color",
+      "id": "bubble_background_color",
+      "label": "Badge Background Color"
+    },
+    {
+      "type": "color",
+      "id": "bubble_text_color",
+      "label": "Badge Text Color"
+    },
+    {
+      "type": "header",
+      "content": "Transparent Header Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header_home",
+      "label": "Enable on Homepage",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "text_color_transparent_home",
+      "label": "Homepage Text Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header_product",
+      "label": "Enable on Product Pages",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "text_color_transparent_product",
+      "label": "Product Page Text Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header_collection",
+      "label": "Enable on Collection Pages",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "text_color_transparent_collection",
+      "label": "Collection Page Text Color"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Aroma Header"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,148 @@
+<section
+  id="divider"
+  class="shopify-section t4s-section t4s-section-all t4s_bk_flickity"
+>
+  <link
+    href="//aromamagic.com/cdn/shop/t/67/assets/section.css?v=19467530681101428381786943766"
+    rel="stylesheet"
+    type="text/css"
+    media="all"
+  >
+
+  <div
+    class="t4s-section-inner t4s_nt_se_template--21397085225132__our_team_iHPfKK t4s-container-wrap"
+    style="--bg-color: ;--bg-gradient: ;--border-cl: ;--mg-top: ;--mg-right: auto;--mg-bottom: 0px;--mg-left:auto;--pd-top: ;--pd-right: ;--pd-bottom: ;--pd-left: ;--mgtb-top: ;--mgtb-right: auto;--mgtb-bottom: 0px;--mgtb-left: auto;--pdtb-top: ;--pdtb-right: ;--pdtb-bottom: ;--pdtb-left: ;--mgmb-top: ;--mgmb-right: auto;--mgmb-bottom: 0px;--mgmb-left: auto;--pdmb-top: ;--pdmb-right: ;--pdmb-bottom: ;--pdmb-left: ;"
+  >
+
+    <div class="t4s-container">
+
+      <link
+        href="//aromamagic.com/cdn/shop/t/67/assets/top-head.css?v=155517815633203322731786943766"
+        rel="stylesheet"
+        type="text/css"
+        media="all"
+      >
+
+      <div
+        timeline
+        hdt-reveal="slide-in"
+        class="t4s-top-heading t4s_des_title_5 t4s-text-center"
+        style="--heading-height: px;--tophead_mb: 10px;--tophead_mt: px;"
+      >
+        <div class="heading-testimonials-star">
+
+          <h3 class="t4s-section-title t4s-title">
+            <span>{{ section.settings.heading }}</span>
+          </h3>
+
+        </div>
+      </div>
+
+      <div
+        class="t4s_ratio1_1 t4s-align-items-center t4s-row t4s-row-cols-lg-1 t4s-row-cols-md-1 t4s-row-cols-1 t4s-gx-md-30 t4s-gy-md-30 t4s-gx-30 t4s-gy-30"
+        id="b_"
+        data-select-flickity=""
+      >
+      </div>
+
+    </div>
+  </div>
+
+  <style>
+    #divider {
+      width: 100%;
+      text-align: center;
+    }
+
+    .t4s-section-inner {
+      width: 100%;
+    }
+
+    .t4s-container {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .t4s-top-heading {
+      text-align: center;
+    }
+
+    .heading-testimonials-star {
+      text-align: center;
+    }
+
+    .t4s-section-title {
+      text-align: center;
+      padding-top: 28px;
+    }
+
+    .t4s-section-title span {
+      display: inline-block;
+    }
+
+    .t4s-member-name {
+      margin-top: 15px;
+    }
+
+    .t4s-member-info {
+      padding-bottom: 15px;
+    }
+
+    .t4s-member-info::before {
+      content: '';
+      position: absolute;
+      background: rgba(246,246,246,.9);
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: all .3s;
+      z-index: 1;
+    }
+
+    .t4s-member-inner:hover .t4s-member-info::before {
+      opacity: 1;
+    }
+
+    .t4s-member-socials {
+      bottom: 30px;
+      z-index: 2;
+      opacity: 0;
+      transition: .3s;
+    }
+
+    .t4s-member-socials a svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .t4s-member-socials a {
+      margin: 0px 8px;
+    }
+
+    .t4s-member-inner:hover .t4s-member-socials {
+      opacity: 1;
+    }
+  </style>
+
+  {% schema %}
+  {
+    "name": "Aroma Divider",
+    "settings": [
+        {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading",
+        }
+    ],
+    "presets": [
+      {
+        "name": "Aroma Divider"
+      }
+    ]
+  }
+  {% endschema %}
+
+</section>
