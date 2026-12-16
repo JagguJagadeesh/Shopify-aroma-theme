@@ -51,7 +51,10 @@ export const MORPH_OPTIONS = {
       return true;
     }
 
-    if (newNode.nodeType === Node.COMMENT_NODE && newNode.nodeValue === 'shopify:rendered_by_section_api') {
+    if (
+      newNode.nodeType === Node.COMMENT_NODE &&
+      newNode.nodeValue === 'shopify:rendered_by_section_api'
+    ) {
       // Remove a comment node injected by the Section Rendering API in the Theme Editor
       return true;
     }
@@ -90,7 +93,11 @@ export const MORPH_OPTIONS = {
     }
 
     // Preserve temporary view transition name
-    if (oldNode instanceof HTMLElement && newNode instanceof HTMLElement && oldNode.style.viewTransitionName) {
+    if (
+      oldNode instanceof HTMLElement &&
+      newNode instanceof HTMLElement &&
+      oldNode.style.viewTransitionName
+    ) {
       newNode.style.viewTransitionName = oldNode.style.viewTransitionName;
     }
   },
@@ -255,7 +262,10 @@ function walk(newNode, oldNode, options) {
 
     // For elements we already know both are Elements; collapse the second instanceof
     // pair from the original code into a single nodeType-gated branch.
-    if (oldEl.hasAttribute('data-skip-node-update') && newEl.hasAttribute('data-skip-node-update')) {
+    if (
+      oldEl.hasAttribute('data-skip-node-update') &&
+      newEl.hasAttribute('data-skip-node-update')
+    ) {
       // Special case: don't morph this node, but recurse into its children.
       updateChildren(newNode, oldNode, options);
     } else {
@@ -352,7 +362,9 @@ function syncFormControlState(newNode, oldNode) {
  * @returns {boolean}
  */
 function skipsNodeUpdate(newNode, oldNode) {
-  return newNode.hasAttribute('data-skip-node-update') && oldNode.hasAttribute('data-skip-node-update');
+  return (
+    newNode.hasAttribute('data-skip-node-update') && oldNode.hasAttribute('data-skip-node-update')
+  );
 }
 
 /**
@@ -472,7 +484,12 @@ function copyAttributes(newNode, oldNode) {
     const { name: attrName, namespaceURI: attrNamespaceURI, value: attrValue } = attr;
     const localName = attr.localName || attrName;
 
-    if (attrName === 'src' || attrName === 'href' || attrName === 'srcset' || attrName === 'poster') {
+    if (
+      attrName === 'src' ||
+      attrName === 'href' ||
+      attrName === 'srcset' ||
+      attrName === 'poster'
+    ) {
       // Skip updating resource attributes when the value hasn't changed
       // to prevent unnecessary network requests
       if (oldNode.getAttribute(attrName) === attrValue) continue;
@@ -731,7 +748,8 @@ function same(a, b, options) {
     const bv = b.nodeValue;
     return av === bv || av?.trim() === bv?.trim();
   }
-  if (aType === Node.COMMENT_NODE && bType === Node.COMMENT_NODE) return a.nodeValue === b.nodeValue;
+  if (aType === Node.COMMENT_NODE && bType === Node.COMMENT_NODE)
+    return a.nodeValue === b.nodeValue;
 
   // If we get here and nodes are elements with same tag (and compatible keys), they're the same
   return true;

@@ -23,8 +23,10 @@ class LocalizationFormComponent extends Component {
     super.connectedCallback();
 
     this.refs.search && this.refs.search.addEventListener('keydown', this.#onSearchKeyDown);
-    this.refs.countryList && this.refs.countryList.addEventListener('keydown', this.#onContainerKeyDown);
-    this.refs.countryList && this.refs.countryList.addEventListener('scroll', this.#onCountryListScroll);
+    this.refs.countryList &&
+      this.refs.countryList.addEventListener('keydown', this.#onContainerKeyDown);
+    this.refs.countryList &&
+      this.refs.countryList.addEventListener('scroll', this.#onCountryListScroll);
 
     // Resizing the language input can be expensive for browsers that don't support field-sizing: content.
     // Spliting it into separate tasks at least helps when there are multiple localization forms on the page.
@@ -34,8 +36,10 @@ class LocalizationFormComponent extends Component {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.refs.search && this.refs.search.removeEventListener('keydown', this.#onSearchKeyDown);
-    this.refs.countryList && this.refs.countryList.removeEventListener('keydown', this.#onContainerKeyDown);
-    this.refs.countryList && this.refs.countryList.removeEventListener('scroll', this.#onCountryListScroll);
+    this.refs.countryList &&
+      this.refs.countryList.removeEventListener('keydown', this.#onContainerKeyDown);
+    this.refs.countryList &&
+      this.refs.countryList.removeEventListener('scroll', this.#onCountryListScroll);
   }
 
   /**
@@ -60,7 +64,9 @@ class LocalizationFormComponent extends Component {
       case 'Enter': {
         event.preventDefault();
         event.stopPropagation();
-        const focusedItem = countryListItems.find((item) => item.getAttribute('aria-selected') === 'true');
+        const focusedItem = countryListItems.find(
+          (item) => item.getAttribute('aria-selected') === 'true'
+        );
 
         if (focusedItem) {
           countryInput.value = focusedItem.dataset.value ?? '';
@@ -73,7 +79,9 @@ class LocalizationFormComponent extends Component {
     if (!this.refs.search) return;
 
     setTimeout(() => {
-      const focusableItems = this.refs.countryListItems.filter((item) => !item.hasAttribute('hidden'));
+      const focusableItems = this.refs.countryListItems.filter(
+        (item) => !item.hasAttribute('hidden')
+      );
       const focusedItemIndex = focusableItems.findIndex((item) => item === document.activeElement);
       const focusedItem = focusableItems[focusedItemIndex];
 
@@ -197,7 +205,9 @@ class LocalizationFormComponent extends Component {
     }
 
     if (options.matchCurrency) {
-      const currency = normalizeString(countryEl.querySelector('.localization-form__currency')?.textContent ?? '');
+      const currency = normalizeString(
+        countryEl.querySelector('.localization-form__currency')?.textContent ?? ''
+      );
       matchTypes.currency = currency.includes(searchValue);
     }
 
@@ -256,8 +266,15 @@ class LocalizationFormComponent extends Component {
    * Filters the countries based on the search value.
    */
   filterCountries() {
-    const { countryList, countryListItems, liveRegion, noResultsMessage, popularCountries, resetButton, search } =
-      this.refs;
+    const {
+      countryList,
+      countryListItems,
+      liveRegion,
+      noResultsMessage,
+      popularCountries,
+      resetButton,
+      search,
+    } = this.refs;
     const { labelResultsCount } = this.dataset;
     const searchValue = normalizeString(search.value);
     let countVisibleCountries = 0;
@@ -326,10 +343,14 @@ class LocalizationFormComponent extends Component {
 
     if (direction === 'UP') {
       itemToFocus =
-        focusedItemIndex > 0 ? focusableItems[focusedItemIndex - 1] : focusableItems[focusableItems.length - 1];
+        focusedItemIndex > 0
+          ? focusableItems[focusedItemIndex - 1]
+          : focusableItems[focusableItems.length - 1];
     } else {
       itemToFocus =
-        focusedItemIndex < focusableItems.length - 1 ? focusableItems[focusedItemIndex + 1] : focusableItems[0];
+        focusedItemIndex < focusableItems.length - 1
+          ? focusableItems[focusedItemIndex + 1]
+          : focusableItems[0];
     }
 
     if (focusedItem) {

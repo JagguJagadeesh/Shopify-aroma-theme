@@ -60,7 +60,8 @@ class HeaderActions extends Component {
         this.refs.liveRegion.textContent = `${Theme.translations.cart_count}: ${cartCount}`;
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[header-actions] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[header-actions] Event promise rejected:', error);
       });
   };
 }

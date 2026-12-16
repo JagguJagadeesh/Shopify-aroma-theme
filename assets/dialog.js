@@ -1,5 +1,11 @@
 import { Component } from '@theme/component';
-import { debounce, isClickedOutside, lockScroll, onAnimationEnd, unlockScroll } from '@theme/utilities';
+import {
+  debounce,
+  isClickedOutside,
+  lockScroll,
+  onAnimationEnd,
+  unlockScroll,
+} from '@theme/utilities';
 import { getScrollTop, scrollTo } from '@theme/scroll-container';
 
 /**
@@ -154,7 +160,8 @@ export class DialogComponent extends Component {
   }
 }
 
-if (!customElements.get('dialog-component')) customElements.define('dialog-component', DialogComponent);
+if (!customElements.get('dialog-component'))
+  customElements.define('dialog-component', DialogComponent);
 
 export class DialogOpenEvent extends CustomEvent {
   constructor() {

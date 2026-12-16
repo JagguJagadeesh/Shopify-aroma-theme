@@ -131,7 +131,8 @@ class MarqueeComponent extends Component {
 
           setTimeout(() => {
             resolve({
-              numberOfCopies: marqueeItemsWidth === 0 ? 1 : Math.ceil(marqueeWidth / marqueeItemsWidth),
+              numberOfCopies:
+                marqueeItemsWidth === 0 ? 1 : Math.ceil(marqueeWidth / marqueeItemsWidth),
               isHorizontalResize,
             });
           }, 0);
@@ -234,7 +235,14 @@ class MarqueeComponent extends Component {
  * @param {function(number): number} [params.easing] - The easing function.
  * @param {function(): void} [params.onComplete] - The function to call when the animation completes.
  */
-function animateValue({ from, to, duration, onUpdate, easing = (t) => t * t * (3 - 2 * t), onComplete }) {
+function animateValue({
+  from,
+  to,
+  duration,
+  onUpdate,
+  easing = (t) => t * t * (3 - 2 * t),
+  onComplete,
+}) {
   const startTime = performance.now();
   let cancelled = false;
   let currentValue = from;

@@ -337,7 +337,9 @@ function registerEventListeners() {
       return null;
     }
 
-    return event.bubbles || shouldBubble.includes(event.type) ? target.closest(`[on\\:${event.type}]`) : null;
+    return event.bubbles || shouldBubble.includes(event.type)
+      ? target.closest(`[on\\:${event.type}]`)
+      : null;
   }
 }
 
@@ -353,7 +355,10 @@ function parseData(str) {
 
   return delimiter === '?'
     ? Object.fromEntries(
-        Array.from(new URLSearchParams(data).entries()).map(([key, value]) => [key, parseValue(value)])
+        Array.from(new URLSearchParams(data).entries()).map(([key, value]) => [
+          key,
+          parseValue(value),
+        ])
       )
     : parseValue(data);
 }

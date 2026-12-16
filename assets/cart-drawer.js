@@ -20,7 +20,9 @@ class CartDrawerComponent extends Component {
 
   /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */
   get #themeDrawer() {
-    return /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */ (this.closest('theme-drawer'));
+    return /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */ (
+      this.closest('theme-drawer')
+    );
   }
 
   /** @type {HTMLDialogElement | null} */
@@ -57,7 +59,9 @@ class CartDrawerComponent extends Component {
     // Re-queried on every open so it survives cart content re-renders that
     // replace the shopify-payment-terms shadow root.
     customElements.whenDefined('shopify-payment-terms').then(() => {
-      const cta = this.querySelector('shopify-payment-terms')?.shadowRoot?.querySelector('#shopify-installments-cta');
+      const cta = this.querySelector('shopify-payment-terms')?.shadowRoot?.querySelector(
+        '#shopify-installments-cta'
+      );
       cta?.addEventListener('click', () => this.#themeDrawer?.close(), { once: true });
     });
   };
@@ -66,7 +70,8 @@ class CartDrawerComponent extends Component {
    * @param {import('@shopify/events').CartLinesUpdateEvent} event
    */
   #handleCartLinesUpdate = (event) => {
-    const shouldAutoOpen = this.hasAttribute('auto-open') && event.action === 'add' && !this.#themeDrawer?.isOpen;
+    const shouldAutoOpen =
+      this.hasAttribute('auto-open') && event.action === 'add' && !this.#themeDrawer?.isOpen;
 
     // When the event originates inside an open MODAL <dialog> (e.g. quick-add),
     // defer the auto-open until that dialog's native `close` fires so its focus
@@ -102,7 +107,8 @@ class CartDrawerComponent extends Component {
         }
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[cart-drawer] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[cart-drawer] Event promise rejected:', error);
       });
   };
 

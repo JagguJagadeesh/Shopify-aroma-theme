@@ -79,7 +79,10 @@ export class AnchoredPopoverComponent extends Component {
 
     popover.style.setProperty('--anchor-top', `${verticalPositions.top}`);
     popover.style.setProperty('--anchor-right', `${window.innerWidth - triggerPositions.right}`);
-    popover.style.setProperty('--anchor-bottom', `${window.innerHeight - verticalPositions.bottom}`);
+    popover.style.setProperty(
+      '--anchor-bottom',
+      `${window.innerHeight - verticalPositions.bottom}`
+    );
     popover.style.setProperty('--anchor-left', `${triggerPositions.left}`);
     popover.style.setProperty('--anchor-height', `${verticalPositions.height}`);
     popover.style.setProperty('--anchor-width', `${triggerPositions.width}`);
@@ -103,7 +106,8 @@ export class AnchoredPopoverComponent extends Component {
     if (this.#isUsableExternalVerticalPositionAnchor(scopedAnchor)) return scopedAnchor;
 
     const root = this.getRootNode();
-    const anchor = root instanceof Document || root instanceof ShadowRoot ? root.querySelector(selector) : null;
+    const anchor =
+      root instanceof Document || root instanceof ShadowRoot ? root.querySelector(selector) : null;
 
     return this.#isUsableExternalVerticalPositionAnchor(anchor) ? anchor : null;
   }
@@ -176,7 +180,9 @@ export class AnchoredPopoverComponent extends Component {
     dialog.addEventListener(
       'dialog:close',
       () => {
-        const focusTarget = trigger.isConnected ? trigger : getTriggerByAriaControls(triggerAriaControls);
+        const focusTarget = trigger.isConnected
+          ? trigger
+          : getTriggerByAriaControls(triggerAriaControls);
         focusTarget?.focus();
       },
       { once: true }
@@ -194,7 +200,10 @@ export class AnchoredPopoverComponent extends Component {
     if (this.dataset.closeOnResize) {
       popover.addEventListener('beforetoggle', (event) => {
         const evt = /** @type {ToggleEvent} */ (event);
-        window[evt.newState === 'open' ? 'addEventListener' : 'removeEventListener']('resize', this.#resizeListener);
+        window[evt.newState === 'open' ? 'addEventListener' : 'removeEventListener'](
+          'resize',
+          this.#resizeListener
+        );
       });
     }
     if (this.dataset.hoverTriggered) {

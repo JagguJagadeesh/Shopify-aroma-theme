@@ -16,7 +16,8 @@ class LocalPickup extends Component {
     // Portal the sibling pickup drawer to document.body so its z-index
     // isn't trapped by ancestor stacking contexts on desktop.
     const drawer =
-      this.nextElementSibling instanceof HTMLElement && this.nextElementSibling.matches('theme-drawer.pickup-drawer')
+      this.nextElementSibling instanceof HTMLElement &&
+      this.nextElementSibling.matches('theme-drawer.pickup-drawer')
         ? this.nextElementSibling
         : null;
     if (drawer) {
@@ -51,7 +52,8 @@ class LocalPickup extends Component {
           }
         })
         .catch((error) => {
-          if (error?.name !== 'AbortError') console.warn('[local-pickup] Event promise rejected:', error);
+          if (error?.name !== 'AbortError')
+            console.warn('[local-pickup] Event promise rejected:', error);
         });
     };
 

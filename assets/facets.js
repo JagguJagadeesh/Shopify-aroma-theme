@@ -116,7 +116,10 @@ class FacetsFormComponent extends Component {
     const viewTransition = !this.closest('dialog');
 
     if (viewTransition) {
-      return startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
+      return startViewTransition(
+        () => sectionRenderer.renderSection(this.sectionId),
+        ['product-grid']
+      );
     } else {
       return sectionRenderer.renderSection(this.sectionId).then(() => {});
     }
@@ -366,7 +369,8 @@ class PriceFacetComponent extends Component {
   #onKeyDown = (event) => {
     if (event.metaKey) return;
 
-    const pattern = /[0-9]|\.|,|'| |Tab|Backspace|Enter|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Delete|Escape/;
+    const pattern =
+      /[0-9]|\.|,|'| |Tab|Backspace|Enter|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Delete|Escape/;
     if (!event.key.match(pattern)) event.preventDefault();
   };
 
@@ -429,7 +433,8 @@ class PriceFacetComponent extends Component {
     if (maxInput.value) minInput.setAttribute('data-max', maxInput.value);
     if (minInput.value) maxInput.setAttribute('data-min', minInput.value);
     if (minInput.value === '') maxInput.setAttribute('data-min', '0');
-    if (maxInput.value === '') minInput.setAttribute('data-max', maxInput.getAttribute('data-max') ?? '');
+    if (maxInput.value === '')
+      minInput.setAttribute('data-max', maxInput.getAttribute('data-max') ?? '');
   }
 
   /**
@@ -529,7 +534,9 @@ class FacetClearComponent extends Component {
     const { clearButton } = this.refs;
     if (clearButton instanceof Element) {
       const filters =
-        event instanceof SearchUpdateEvent ? event.search?.productFilters ?? [] : event.productFilters ?? [];
+        event instanceof SearchUpdateEvent
+          ? (event.search?.productFilters ?? [])
+          : (event.productFilters ?? []);
       clearButton.classList.toggle('facets__clear--active', filters.length > 0);
     }
   };
@@ -601,7 +608,9 @@ class FacetRemoveComponent extends Component {
     if (clearButton instanceof Element) {
       const activeClass = this.getAttribute('active-class') || 'active';
       const filters =
-        event instanceof SearchUpdateEvent ? event.search?.productFilters ?? [] : event.productFilters ?? [];
+        event instanceof SearchUpdateEvent
+          ? (event.search?.productFilters ?? [])
+          : (event.productFilters ?? []);
       clearButton.classList.toggle(activeClass, filters.length > 0);
     }
   };
@@ -633,7 +642,9 @@ class SortingFilterComponent extends Component {
     if (!(listbox instanceof Element)) return;
 
     const options = Array.from(listbox.querySelectorAll('[role="option"]'));
-    const currentFocused = options.find((option) => option instanceof HTMLElement && option.tabIndex === 0);
+    const currentFocused = options.find(
+      (option) => option instanceof HTMLElement && option.tabIndex === 0
+    );
     let newFocusIndex = currentFocused ? options.indexOf(currentFocused) : 0;
 
     switch (event.key) {
@@ -761,7 +772,8 @@ class SortingFilterComponent extends Component {
    */
   updateFilterAndSorting(event) {
     const facetsForm =
-      this.closest('facets-form-component') || this.closest('.shopify-section')?.querySelector('facets-form-component');
+      this.closest('facets-form-component') ||
+      this.closest('.shopify-section')?.querySelector('facets-form-component');
 
     if (!(facetsForm instanceof FacetsFormComponent)) return;
     const isMobile = window.innerWidth < 750;
@@ -822,7 +834,9 @@ class SortingFilterComponent extends Component {
     if (!(facetStatus instanceof FacetStatusComponent)) return;
 
     facetStatus.textContent =
-      event.target.value !== details.dataset.defaultSortBy ? event.target.dataset.optionName ?? '' : '';
+      event.target.value !== details.dataset.defaultSortBy
+        ? (event.target.dataset.optionName ?? '')
+        : '';
   }
 }
 

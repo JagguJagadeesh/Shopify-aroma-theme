@@ -40,7 +40,9 @@ class DisclosuresSummaryFit extends Component {
   }
 
   get #summaryItem() {
-    const summaryItem = this.querySelector('.disclosures__summary-content > .disclosures__summary-item');
+    const summaryItem = this.querySelector(
+      '.disclosures__summary-content > .disclosures__summary-item'
+    );
 
     return summaryItem instanceof HTMLElement ? summaryItem : null;
   }
@@ -66,7 +68,9 @@ class DisclosuresSummaryFit extends Component {
     }
 
     for (const image of this.querySelectorAll('.disclosures__summary-content .details__icon')) {
-      image.addEventListener('load', this.#scheduleMeasure, { signal: this.#abortController.signal });
+      image.addEventListener('load', this.#scheduleMeasure, {
+        signal: this.#abortController.signal,
+      });
     }
 
     const fontsReady = document.fonts?.ready;
@@ -116,7 +120,8 @@ class DisclosuresSummaryFit extends Component {
     }
 
     const requiredWidth = this.#measureRequiredWidth(summaryItem);
-    const nextLayout = requiredWidth <= availableWidth + WIDTH_TOLERANCE ? INLINE_LAYOUT : STACKED_LAYOUT;
+    const nextLayout =
+      requiredWidth <= availableWidth + WIDTH_TOLERANCE ? INLINE_LAYOUT : STACKED_LAYOUT;
 
     this.#setLayout(nextLayout);
   }

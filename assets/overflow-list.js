@@ -117,7 +117,9 @@ export class OverflowList extends DeclarativeShadowElement {
     // When <overflow-list> is dynamically injected, the browser doesn't remove its <template> automatically.
     // In theory, we could get rid of it now, or in DeclarativeShadowElement, but that would invalidate the layout.
     // Instead, we ignore it for now and remove it later on the first reflow.
-    const elements = defaultSlot.assignedElements().filter((element) => !(element instanceof HTMLTemplateElement));
+    const elements = defaultSlot
+      .assignedElements()
+      .filter((element) => !(element instanceof HTMLTemplateElement));
     const firstElement = elements[0];
     const lastElement = elements[elements.length - 1];
 
@@ -317,7 +319,9 @@ export class OverflowList extends DeclarativeShadowElement {
 
     // Move the elements to the correct slot.
     for (const element of elements) {
-      const targetSlot = overflowingElements.includes(element) ? overflowSlot.name : defaultSlot.name;
+      const targetSlot = overflowingElements.includes(element)
+        ? overflowSlot.name
+        : defaultSlot.name;
       if (element.slot !== targetSlot) {
         element.slot = targetSlot;
       }

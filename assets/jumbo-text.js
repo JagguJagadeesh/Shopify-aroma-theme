@@ -43,7 +43,11 @@ class JumboText extends Component {
           this.#handleResize(entry.boundingClientRect.width);
         }
 
-        if (this.dataset.textEffect && this.dataset.textEffect !== 'none' && !prefersReducedMotion()) {
+        if (
+          this.dataset.textEffect &&
+          this.dataset.textEffect !== 'none' &&
+          !prefersReducedMotion()
+        ) {
           if (entry.intersectionRatio >= 0.3) {
             this.classList.add('ready');
             if (this.dataset.animationRepeat === 'false') {
@@ -69,13 +73,15 @@ class JumboText extends Component {
    * @param {number} containerWidth - The width of the jumbo-text element.
    */
   #calculateOptimalFontSize = (containerWidth) => {
-    const { widestChild: firstPassWidestChild, widestChildWidth: firstPassWidestChildWidth } = this.#findWidestChild();
+    const { widestChild: firstPassWidestChild, widestChildWidth: firstPassWidestChildWidth } =
+      this.#findWidestChild();
     if (!firstPassWidestChild || !firstPassWidestChildWidth) {
       return;
     }
 
     const currentFontSize = parseFloat(window.getComputedStyle(firstPassWidestChild).fontSize);
-    const firstPassFontSize = Math.round(((currentFontSize * containerWidth) / firstPassWidestChildWidth) * 100) / 100;
+    const firstPassFontSize =
+      Math.round(((currentFontSize * containerWidth) / firstPassWidestChildWidth) * 100) / 100;
 
     // Disconnect the resize observer
     this.#resizeObserver.disconnect();
@@ -96,7 +102,8 @@ class JumboText extends Component {
     // perfectly proportional (scaling by 2x doesn't always produce exactly 2x wider text due
     // to pixel rounding), so the second pass can overshoot.
     const secondPassFontSize = Math.min(
-      Math.floor(((firstPassFontSize * containerWidth) / secondPassWidestChildWidth) * 100) / 100 - 0.15,
+      Math.floor(((firstPassFontSize * containerWidth) / secondPassWidestChildWidth) * 100) / 100 -
+        0.15,
       firstPassFontSize
     );
 
@@ -187,7 +194,9 @@ class JumboText extends Component {
 
   #windowResizeListener = () => this.#handleResize();
 
-  #resizeObserver = new ResizeNotifier((entries) => this.#handleResize(entries[0]?.borderBoxSize?.[0]?.inlineSize));
+  #resizeObserver = new ResizeNotifier((entries) =>
+    this.#handleResize(entries[0]?.borderBoxSize?.[0]?.inlineSize)
+  );
   /**
    * @type {IntersectionObserver | null}
    */

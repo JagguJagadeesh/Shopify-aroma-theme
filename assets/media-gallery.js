@@ -20,9 +20,13 @@ export class MediaGallery extends Component {
     const target = this.closest('.shopify-section, dialog');
 
     target?.addEventListener(StandardEvents.productSelect, this.#handleProductSelect, { signal });
-    this.refs.zoomDialogComponent?.addEventListener(ThemeEvents.zoomMediaSelected, this.#handleZoomMediaSelected, {
-      signal,
-    });
+    this.refs.zoomDialogComponent?.addEventListener(
+      ThemeEvents.zoomMediaSelected,
+      this.#handleZoomMediaSelected,
+      {
+        signal,
+      }
+    );
   }
 
   #controller = new AbortController();
@@ -52,7 +56,8 @@ export class MediaGallery extends Component {
         this.replaceWith(newMediaGallery);
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[media-gallery] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[media-gallery] Event promise rejected:', error);
       });
   };
 
