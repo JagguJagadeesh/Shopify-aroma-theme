@@ -62,7 +62,8 @@ class CartIcon extends Component {
         this.renderCartBubble(itemCount);
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[cart-icon] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[cart-icon] Event promise rejected:', error);
       });
   };
 

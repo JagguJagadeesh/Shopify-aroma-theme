@@ -36,7 +36,6 @@ Thumbs.db:encryptable
 Desktop.ini
 
 # IDE and editor files
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -47,15 +46,14 @@ Desktop.ini
 .classpath
 .settings/
 
-# VS Code specific (if you want to commit workspace settings, remove these)
-.vscode/settings.json
+# VS Code specific - allow settings files for team consistency
 .vscode/launch.json
 .vscode/tasks.json
-.vscode/extensions.json
+.vscode/*.log
+.vscode/ipch/
 
 # Shopify CLI
 .shopify-cli.log
-theme-check.yml
 
 # Logs
 *.log

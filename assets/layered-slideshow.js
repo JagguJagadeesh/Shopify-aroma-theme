@@ -104,7 +104,10 @@ export class LayeredSlideshowComponent extends Component {
 
     if (!this.#isMobile) {
       container.addEventListener('pointerdown', (e) => this.#startDrag(e), opts);
-      container.addEventListener('click', (e) => this.#preventClickDuringDrag(e), { ...opts, capture: true });
+      container.addEventListener('click', (e) => this.#preventClickDuringDrag(e), {
+        ...opts,
+        capture: true,
+      });
     }
   }
 
@@ -322,9 +325,13 @@ export class LayeredSlideshowComponent extends Component {
     const inactiveSize = this.#inactiveSize;
     const size =
       containerSize ??
-      (this.#isMobile ? container.getBoundingClientRect().height : container.getBoundingClientRect().width);
+      (this.#isMobile
+        ? container.getBoundingClientRect().height
+        : container.getBoundingClientRect().width);
     const activeSize = size - inactiveSize * (tabs.length - 1);
-    const sizes = tabs.map((_, i) => (i === this.#active ? `${activeSize}px` : `${inactiveSize}px`));
+    const sizes = tabs.map((_, i) =>
+      i === this.#active ? `${activeSize}px` : `${inactiveSize}px`
+    );
     container.style.setProperty('--active-tab', sizes.join(' '));
   }
 
@@ -551,7 +558,9 @@ export class LayeredSlideshowComponent extends Component {
     } else {
       // CSS variable is set on component, try reading from container (inherited) or component directly
       const inheritedValue = containerStyles.getPropertyValue('--layered-panel-height-mobile');
-      const componentValue = getComputedStyle(this).getPropertyValue('--layered-panel-height-mobile');
+      const componentValue = getComputedStyle(this).getPropertyValue(
+        '--layered-panel-height-mobile'
+      );
       minPanelHeight = parseFloat(inheritedValue || componentValue) || 260;
     }
 
@@ -577,7 +586,9 @@ export class LayeredSlideshowComponent extends Component {
       const content = panel.querySelector('.layered-slideshow__content');
       if (!content) continue;
 
-      const inner = /** @type {HTMLElement} */ (content.querySelector('.group-block-content') ?? content);
+      const inner = /** @type {HTMLElement} */ (
+        content.querySelector('.group-block-content') ?? content
+      );
 
       // Temporarily set height to auto for accurate measurement
       // This is needed because height: 100% collapses when parent has no height

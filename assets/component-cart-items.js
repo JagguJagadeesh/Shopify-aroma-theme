@@ -61,7 +61,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       ?.then(({ detail }) => {
         const sectionsHtml = detail?.sections?.[this.sectionId];
         if (sectionsHtml) {
-          morphSection(this.sectionId, sectionsHtml, { mode: this.isDrawer ? 'hydration' : 'full' });
+          morphSection(this.sectionId, sectionsHtml, {
+            mode: this.isDrawer ? 'hydration' : 'full',
+          });
           this.#updateCartQuantitySelectorButtonStates();
         } else if (external) {
           // External caller (Shopify.actions.updateCart or SFAPI default handler) didn't
@@ -74,7 +76,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         }
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[cart-items] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[cart-items] Event promise rejected:', error);
       });
   };
 
@@ -88,7 +91,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         const sections = /** @type {Record<string, string> | undefined} */ (detail?.sections);
         const sectionsHtml = sections?.[this.sectionId];
         if (sectionsHtml) {
-          morphSection(this.sectionId, sectionsHtml, { mode: this.isDrawer ? 'hydration' : 'full' });
+          morphSection(this.sectionId, sectionsHtml, {
+            mode: this.isDrawer ? 'hydration' : 'full',
+          });
         } else {
           sectionRenderer.renderSection(this.sectionId, {
             cache: false,
@@ -97,7 +102,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         }
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[cart-items] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[cart-items] Event promise rejected:', error);
       });
   };
 
@@ -144,7 +150,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
 
     if (!lineItemRow) return;
 
-    const textComponent = /** @type {TextComponent | undefined} */ (lineItemRow.querySelector('text-component'));
+    const textComponent = /** @type {TextComponent | undefined} */ (
+      lineItemRow.querySelector('text-component')
+    );
     textComponent?.shimmer();
   }
 
@@ -166,7 +174,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     const rowsToRemove = [
       cartItemRowToRemove,
       // Get all nested lines of the row to remove
-      ...this.refs.cartItemRows.filter((row) => row.dataset.parentKey === cartItemRowToRemove.dataset.key),
+      ...this.refs.cartItemRows.filter(
+        (row) => row.dataset.parentKey === cartItemRowToRemove.dataset.key
+      ),
     ];
 
     // If the cart item row is the last row, optimistically trigger the cart empty state
@@ -206,7 +216,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * @param {string} config.action - The action.
    */
   updateQuantity(config) {
-    const cartPerformaceUpdateMarker = cartPerformance.createStartingMarker(`${config.action}:user-action`);
+    const cartPerformaceUpdateMarker = cartPerformance.createStartingMarker(
+      `${config.action}:user-action`
+    );
 
     this.#disableCartItems();
 
@@ -262,7 +274,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         );
 
         // Grab the new cart item count from a hidden element
-        const newCartHiddenItemCount = newSectionHTML.querySelector('[ref="cartItemCount"]')?.textContent;
+        const newCartHiddenItemCount =
+          newSectionHTML.querySelector('[ref="cartItemCount"]')?.textContent;
         const newCartItemCount = newCartHiddenItemCount ? parseInt(newCartHiddenItemCount, 10) : 0;
 
         // Update data-cart-quantity for all matching variants
@@ -320,7 +333,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     const cartItemErrorContainer = this.refs[`cartItemErrorContainer-${line}`];
 
     if (!(cartItemError instanceof HTMLElement)) throw new Error('Cart item error not found');
-    if (!(cartItemErrorContainer instanceof HTMLElement)) throw new Error('Cart item error container not found');
+    if (!(cartItemErrorContainer instanceof HTMLElement))
+      throw new Error('Cart item error container not found');
 
     cartItemError.textContent = parsedResponseText.errors;
     cartItemErrorContainer.classList.remove('hidden');
@@ -348,7 +362,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         // Animate empty → non-empty in the drawer (possible in squeeze mode
         // where the page is interactive alongside the open drawer). This also
         // needs the response stylesheet because it adds the cart summary markup.
-        const wasEmptyCartDrawer = this.isDrawer && this.querySelector('[data-cart-drawer-empty]') !== null;
+        const wasEmptyCartDrawer =
+          this.isDrawer && this.querySelector('[data-cart-drawer-empty]') !== null;
         /** @type {'hydration' | 'full'} */
         const mode = this.isDrawer ? 'hydration' : 'full';
         const morphOptions = {
@@ -384,7 +399,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         }
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[cart-items] Event promise rejected:', error);
+        if (error?.name !== 'AbortError')
+          console.warn('[cart-items] Event promise rejected:', error);
       });
   };
 
@@ -412,7 +428,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
 
     for (const item of updatedCart.items) {
       const variantId = item.variant_id.toString();
-      const selectors = document.querySelectorAll(`quantity-selector-component[data-variant-id="${variantId}"]`);
+      const selectors = document.querySelectorAll(
+        `quantity-selector-component[data-variant-id="${variantId}"]`
+      );
 
       for (const selector of selectors) {
         const input = selector.querySelector('input[data-cart-quantity]');
@@ -445,7 +463,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         headers: { Accept: 'application/json' },
         credentials: 'same-origin',
       });
-      if (!response.ok) throw new Error(`Failed to fetch cart: ${response.status} ${response.statusText}`);
+      if (!response.ok)
+        throw new Error(`Failed to fetch cart: ${response.status} ${response.statusText}`);
       const data = await response.json();
       return data;
     })().finally(() => {

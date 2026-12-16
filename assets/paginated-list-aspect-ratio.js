@@ -32,7 +32,9 @@ export class PaginatedListAspectRatioHelper {
     if (!Shopify.designMode) return;
     // Wait for the DOM to update
     requestAnimationFrame(() => {
-      this.#imageRatioSetting === 'adapt' ? this.#fixAdaptiveAspectRatios() : this.#applyFixedAspectRatio();
+      this.#imageRatioSetting === 'adapt'
+        ? this.#fixAdaptiveAspectRatios()
+        : this.#applyFixedAspectRatio();
     });
   }
 

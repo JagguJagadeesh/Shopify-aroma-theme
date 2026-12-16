@@ -76,8 +76,10 @@ export function trapFocus(container) {
  * Remove focus trap and optionally refocus another element.
  */
 export function removeTrapFocus() {
-  trapFocusHandlers.keydown && document.removeEventListener('keydown', trapFocusHandlers.keydown, true);
-  trapFocusHandlers.focusin && document.removeEventListener('focusin', trapFocusHandlers.focusin, true);
+  trapFocusHandlers.keydown &&
+    document.removeEventListener('keydown', trapFocusHandlers.keydown, true);
+  trapFocusHandlers.focusin &&
+    document.removeEventListener('focusin', trapFocusHandlers.focusin, true);
 }
 
 /**

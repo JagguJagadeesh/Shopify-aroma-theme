@@ -1,0 +1,98 @@
+{
+  "name": "aroma-theme",
+  "version": "4.1.5",
+  "description": "Aroma Shopify Theme based on Horizon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "shopify theme dev --store=aroma-magic.myshopify.com",
+    "dev:tunnel": "shopify theme dev --store=aroma-magic.myshopify.com --tunnel-url",
+    "push": "shopify theme push --store=aroma-magic.myshopify.com",
+    "push:unpublished": "shopify theme push --unpublished --store=aroma-magic.myshopify.com",
+    "pull": "shopify theme pull --store=aroma-magic.myshopify.com",
+    "check": "shopify theme check",
+    "check:ci": "shopify theme check --fail-level=error",
+    "lint:js": "eslint assets/ --ext .js",
+    "lint:js:fix": "eslint assets/ --ext .js --fix",
+    "format": "prettier --write \"**/*.{liquid,json,js,css,md}\"",
+    "format:check": "prettier --check \"**/*.{liquid,json,js,css,md}\"",
+    "validate": "npm run check && npm run lint:js",
+    "clean": "rm -rf node_modules package-lock.json && npm install",
+    "sync": "npm run pull && npm run push",
+    "build": "echo 'No build step required for Liquid themes'",
+    "theme:info": "shopify theme info --store=aroma-magic.myshopify.com",
+    "theme:list": "shopify theme list --store=aroma-magic.myshopify.com"
+  },
+  "devDependencies": {
+    "@shopify/cli": "^3.0.0",
+    "@shopify/eslint-plugin": "^44.0.0",
+    "@shopify/prettier-plugin-liquid": "^1.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "prettier": {
+    "plugins": [
+      "@shopify/prettier-plugin-liquid"
+    ],
+    "singleQuote": true,
+    "tabWidth": 2,
+    "trailingComma": "es5",
+    "printWidth": 100,
+    "overrides": [
+      {
+        "files": "*.liquid",
+        "options": {
+          "parser": "liquid"
+        }
+      },
+      {
+        "files": "*.json",
+        "options": {
+          "tabWidth": 2
+        }
+      }
+    ]
+  },
+  "eslintConfig": {
+    "root": true,
+    "env": {
+      "browser": true,
+      "es2020": true
+    },
+    "extends": [
+      "plugin:@shopify/esnext",
+      "plugin:@shopify/theme"
+    ],
+    "parserOptions": {
+      "ecmaVersion": 2020,
+      "sourceType": "module"
+    },
+    "plugins": [
+      "@shopify"
+    ],
+    "rules": {
+      "no-console": "warn",
+      "no-unused-vars": [
+        "warn",
+        {
+          "argsIgnorePattern": "^_"
+        }
+      ]
+    }
+  },
+  "themeCheck": {
+    "root": ".",
+    "ignorePaths": [
+      "node_modules",
+      ".shopify"
+    ],
+    "severity": {
+      "Error": "error",
+      "Warning": "warning",
+      "Suggestion": "hint"
+    }
+  }
+}

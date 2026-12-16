@@ -194,9 +194,14 @@ class CollectionLinks extends Component {
         const offset = 15;
 
         const wouldBeCutOff = event.clientY + cachedImageHeight + offset > viewportHeight;
-        const yPos = wouldBeCutOff ? event.clientY - cachedImageHeight - offset : event.clientY + offset;
+        const yPos = wouldBeCutOff
+          ? event.clientY - cachedImageHeight - offset
+          : event.clientY + offset;
 
-        const xPos = Math.min(Math.max(offset, event.clientX + offset), viewportWidth - cachedImageWidth - offset);
+        const xPos = Math.min(
+          Math.max(offset, event.clientX + offset),
+          viewportWidth - cachedImageWidth - offset
+        );
 
         selectedImage.style.setProperty('--x', `${xPos}px`);
         selectedImage.style.setProperty('--y', `${yPos}px`);

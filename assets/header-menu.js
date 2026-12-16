@@ -208,8 +208,13 @@ class HeaderMenu extends Component {
 
     const rect = item.getBoundingClientRect();
     const isOverlap = this.headerComponent?.hasAttribute('data-submenu-overlap-bottom-row');
-    const boundary = isOverlap ? this.headerComponent?.querySelector('.header__row--top') : this.headerComponent;
-    item.style.setProperty('--box-height', `${(boundary?.getBoundingClientRect().bottom ?? 0) - rect.top}px`);
+    const boundary = isOverlap
+      ? this.headerComponent?.querySelector('.header__row--top')
+      : this.headerComponent;
+    item.style.setProperty(
+      '--box-height',
+      `${(boundary?.getBoundingClientRect().bottom ?? 0) - rect.top}px`
+    );
   }
 
   /**
@@ -227,7 +232,9 @@ class HeaderMenu extends Component {
    * Get the overflow menu
    */
   get overflowMenu() {
-    return /** @type {HTMLElement | null} */ (this.refs.overflowMenu?.shadowRoot?.querySelector('[part="overflow"]'));
+    return /** @type {HTMLElement | null} */ (
+      this.refs.overflowMenu?.shadowRoot?.querySelector('[part="overflow"]')
+    );
   }
 
   /**
@@ -235,7 +242,11 @@ class HeaderMenu extends Component {
    * @returns {boolean}
    */
   get overflowListHovered() {
-    return this.refs.overflowMenu?.shadowRoot?.querySelector('[part="overflow-list"]')?.matches(':hover') ?? false;
+    return (
+      this.refs.overflowMenu?.shadowRoot
+        ?.querySelector('[part="overflow-list"]')
+        ?.matches(':hover') ?? false
+    );
   }
 
   /**
@@ -336,7 +347,10 @@ class HeaderMenu extends Component {
           // Double requestAnimationFrame to ensure the height is properly calculated and not defaulting to the contain-intrinsic-size
           requestAnimationFrame(() => {
             if (submenu.offsetHeight > 0) {
-              this.headerComponent?.style.setProperty('--submenu-height', `${submenu.offsetHeight}px`);
+              this.headerComponent?.style.setProperty(
+                '--submenu-height',
+                `${submenu.offsetHeight}px`
+              );
               this.#cleanupMutationObserver();
             }
           });
@@ -392,11 +406,15 @@ class HeaderMenu extends Component {
       event.relatedTarget instanceof Node &&
       event.target instanceof Element &&
       event.target.contains(event.relatedTarget);
-    const isMovingWithinMenu = event.relatedTarget instanceof Node && menu?.contains(document.activeElement);
+    const isMovingWithinMenu =
+      event.relatedTarget instanceof Node && menu?.contains(document.activeElement);
     const isMovingToSubmenu =
-      event.relatedTarget instanceof Node && event.type === 'blur' && menu?.contains(event.relatedTarget);
+      event.relatedTarget instanceof Node &&
+      event.type === 'blur' &&
+      menu?.contains(event.relatedTarget);
     const isMovingToOverflowMenu =
-      event.relatedTarget instanceof Element && Boolean(event.relatedTarget.closest('[slot="overflow"]'));
+      event.relatedTarget instanceof Element &&
+      Boolean(event.relatedTarget.closest('[slot="overflow"]'));
 
     if (isMovingWithinItem || isMovingWithinMenu || isMovingToOverflowMenu || isMovingToSubmenu) {
       if (this.#state.activeItem) {
@@ -487,7 +505,8 @@ class HeaderMenu extends Component {
     const isOverlapSituation = this.headerComponent.hasAttribute('data-submenu-overlap-bottom-row');
 
     return isOverlapSituation && this.headerComponent.offsetHeight > 0
-      ? /** @type {HTMLElement | null} */ (this.headerComponent.querySelector('.header__row--top'))?.offsetHeight ?? 0
+      ? (/** @type {HTMLElement | null} */ (this.headerComponent.querySelector('.header__row--top'))
+          ?.offsetHeight ?? 0)
       : this.headerComponent.offsetHeight;
   }
 
@@ -502,7 +521,10 @@ class HeaderMenu extends Component {
     const nothingToOpen = submenuHeight === 0;
     const fullOpenHeaderHeight = nothingToOpen ? 0 : submenuHeight + headerVisibleHeight;
 
-    this.headerComponent?.style.setProperty('--full-open-header-height', `${fullOpenHeaderHeight}px`);
+    this.headerComponent?.style.setProperty(
+      '--full-open-header-height',
+      `${fullOpenHeaderHeight}px`
+    );
   }
 
   /**
