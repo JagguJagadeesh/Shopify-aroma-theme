@@ -1,0 +1,119 @@
+extends: theme-check:recommended
+
+ignore:
+  - node_modules/**
+  - .shopify/**
+
+# Custom severity overrides for Aroma theme
+LiquidAssign:
+  enabled: true
+  severity: suggestion
+LiquidCapture:
+  enabled: true
+  severity: suggestion
+LiquidCase:
+  enabled: true
+  severity: suggestion
+LiquidComment:
+  enabled: true
+  severity: suggestion
+LiquidIf:
+  enabled: true
+  severity: suggestion
+LiquidIterate:
+  enabled: true
+  severity: suggestion
+LiquidRaw:
+  enabled: true
+  severity: suggestion
+LiquidTag:
+  enabled: true
+  severity: suggestion
+TemplateLength:
+  enabled: true
+  severity: suggestion
+SchemaValid:
+  enabled: true
+  severity: error
+ValidSchema:
+  enabled: true
+  severity: error
+AssetSizeCSS:
+  enabled: true
+  severity: suggestion
+AssetSizeJavascript:
+  enabled: true
+  severity: suggestion
+AssetPreload:
+  enabled: true
+  severity: suggestion
+AssetUrlFilters:
+  enabled: true
+  severity: suggestion
+TranslationKeyExists:
+  enabled: true
+  severity: warning
+MatchingTranslations:
+  enabled: true
+  severity: warning
+DeprecatedFilter:
+  enabled: true
+  severity: warning
+DeprecatedTag:
+  enabled: true
+  severity: warning
+LiquidHTML:
+  enabled: true
+  severity: warning
+ValidHTMLTranslation:
+  enabled: true
+  severity: warning
+ParserBlockingScript:
+  enabled: true
+  severity: warning
+ScriptTag:
+  enabled: true
+  severity: warning
+ValidJSON:
+  enabled: true
+  severity: error
+JSONSyntaxError:
+  enabled: true
+  severity: suggestion
+UnusedSnippet:
+  enabled: true
+  severity: suggestion
+RenderSnippet:
+  enabled: true
+  severity: suggestion
+UnusedAssign:
+  enabled: true
+  severity: suggestion
+UnusedDocParam:
+  enabled: true
+  severity: suggestion
+SpaceInsideBraces:
+  enabled: true
+  severity: suggestion
+SpaceInsideBrackets:
+  enabled: true
+  severity: suggestion
+VariableName:
+  enabled: true
+  severity: suggestion
+  format: snake_case
+OrphanedSnippet:
+  enabled: true
+  severity: suggestion
+MissingAsset:
+  enabled: true
+  severity: error
+MissingTemplate:
+  enabled: true
+  severity: error
+LiquidUnknown:
+  enabled: true
+  severity: suggestion
+LiquidHasSchema:
+  enabled: true
+  severity: suggestion

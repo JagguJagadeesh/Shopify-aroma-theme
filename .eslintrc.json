@@ -1,0 +1,99 @@
+{
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2020": true
+  },
+  "extends": ["plugin:@shopify/esnext"],
+  "parserOptions": {
+    "ecmaVersion": 2020,
+    "sourceType": "module"
+  },
+  "plugins": ["@shopify"],
+  "rules": {
+    "no-console": "off",
+    "no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "no-undef": "off",
+    "no-constant-condition": "off",
+    "no-alert": "off",
+    "@babel/object-curly-spacing": "off",
+    "curly": "off",
+    "lines-around-comment": "off",
+    "sort-class-members/sort-class-members": "off",
+    "no-useless-return": "off",
+    "comma-dangle": "off",
+    "import/no-unresolved": "off",
+    "@shopify/prefer-early-return": "off",
+    "require-await": "off",
+    "prefer-arrow-callback": "off",
+    "space-before-function-paren": "off",
+    "promise/catch-or-return": "off",
+    "@shopify/binary-assignment-parens": "off",
+    "no-shadow": "off",
+    "prefer-const": "off",
+    "line-comment-position": "off",
+    "lines-between-class-members": "off",
+    "consistent-return": "off",
+    "eqeqeq": "off",
+    "object-shorthand": "off",
+    "radix": "off",
+    "no-mixed-operators": "off",
+    "no-useless-concat": "off",
+    "prefer-exponentiation-operator": "off",
+    "one-var": "off",
+    "operator-assignment": "off",
+    "id-length": "off",
+    "no-param-reassign": "off",
+    "@babel/no-unused-expressions": "off",
+    "no-negated-condition": "off",
+    "no-lonely-if": "off",
+    "no-use-before-define": "off",
+    "indent-legacy": "off",
+    "no-useless-escape": "off",
+    "no-nested-ternary": "off",
+    "no-void": "off",
+    "@shopify/no-fully-static-classes": "off",
+    "no-empty-function": "off",
+    "import/order": "off",
+    "no-confusing-arrow": "off",
+    "function-paren-newline": "off",
+    "no-implicit-coercion": "off",
+    "brace-style": "off",
+    "spaced-comment": "off",
+    "prefer-template": "off",
+    "promise/param-names": "off",
+    "block-scoped-var": "off",
+    "no-var": "off",
+    "no-unneeded-ternary": "off",
+    "promise/no-nesting": "off",
+    "@shopify/prefer-module-scope-constants": "off",
+    "yoda": "off",
+    "func-style": "off",
+    "no-prototype-builtins": "off",
+    "@babel/no-invalid-this": "off",
+    "no-useless-call": "off",
+    "no-new": "off",
+    "no-empty": "off",
+    "compat/compat": "off"
+  },
+  "overrides": [
+    {
+      "files": ["assets/view-transitions.js"],
+      "rules": {
+        "compat/compat": "off"
+      }
+    },
+    {
+      "files": ["assets/view-transitions.js"],
+      "rules": {
+        "compat/compat": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["assets/view-transitions.js"]
+}

@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "shopify.theme-check-vscode",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "shopify.shopify-liquid",
+    "mrmlnc.vscode-liquid",
+    "github.vscode-pull-request-github",
+    "ms-vscode.vscode-json-languageservice"
+  ],
+  "unwantedRecommendations": [
+    "bmewburn.vscode-intelephense-client"
+  ]
+}
